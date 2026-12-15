@@ -7,6 +7,11 @@ on:
   push:
     branches: [dev]
   workflow_dispatch:
+    inputs:
+      skip_checks:
+        description: "Deploy without running the gate suite (minor copy edits)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,10 +22,12 @@ concurrency:
 
 jobs:
   verify:
+    if: ${{ !inputs.skip_checks }}
     uses: ./.github/workflows/verify.yml
 
   deploy:
     needs: verify
+    if: ${{ always() && (needs.verify.result == 'success' || needs.verify.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:

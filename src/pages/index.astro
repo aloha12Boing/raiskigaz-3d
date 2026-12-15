@@ -12,7 +12,7 @@ const links = [
   { href: '#quote', label: 'Звънни' },
   { href: '#faq', label: 'Питания' }
 ];
-const ticker = ['Газ, който те вдига', 'Food-grade N2O · E942', 'София и нататък', 'Без измами', 'Кеш или превод', 'Пращаме до вратата'];
+const ticker = ['Газ, който те вдига', 'Food-grade N2O · E942', 'София и нататък', 'Купон до сутринта', 'Кеш или превод', 'Пращаме до вратата'];
 // Everything the scroll script needs to colour the rooms, in one attribute.
 // first screen: marker doodles (three shaken copies each, so the lines can boil) and the words on the tape
 const doodleSets = [DOODLES_L, DOODLES_R].map((set) => set.map((d) => ({ d, copies: shaken(d) })));
@@ -27,7 +27,7 @@ const cash = [
   { k: 'eur', x: 92, y: 46, t: 22, d: -18, s: 1, r: -18 }, { k: 'coin', x: 10, y: 50, t: 16, d: -12, s: 0.6, r: 0 }
 ];
 const underline = shaken(UNDERLINE, 2);
-const tape = 'Food-grade N2O / E942 · За хората · Без измами · ';
+const tape = 'Food-grade N2O / E942 · За хората · Купон до сутринта · ';
 const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesale: rooms.wholesale, paper: rooms.paper, chapters: products.map((p) => p.room) });
 ---
 <Base>
@@ -174,7 +174,7 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
           <span class="line" style="--d:.47"><span>Взимаш повече —</span></span>
           <span class="line" style="--d:.54"><span class="plate">плащаш по-малко.</span></span>
         </h2>
-        <p class="wholesale-text rise" style="--d:.6">Кажи колко искаш. Цената идва веднага, без дребни букви.</p>
+        <p class="wholesale-text rise" style="--d:.6">Кажи колко искаш. Цената идва веднага, без увъртане.</p>
         <ul class="terms">
           <li style="--d:.64;--chip:#FF2E93"><b><span data-count="5">5</span>+</b><span>бутилки: доставката е безплатна</span></li>
           <li style="--d:.69;--chip:#C6E820"><b><span data-count="30">30</span>+</b><span>бутилки: цената пада още</span></li>
