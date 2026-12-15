@@ -561,3 +561,14 @@ html.is-3d.pin-wholesale .wholesale-copy{position:sticky;top:0;height:calc(var(-
 .legal-list dd{margin:0;max-width:60ch;line-height:1.6}
 .legal-page .btn{margin-right:12px;margin-top:12px}
 @media(max-width:620px){.legal-list div{grid-template-columns:1fr}}
+
+/* ---------- price ladder ---------- */
+.tariff{margin-top:12px}
+.tariff summary{display:inline-flex;align-items:center;min-height:38px;font-family:var(--mono);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;list-style:none}
+.tariff summary::-webkit-details-marker{display:none}
+.tariff summary::before{content:"+";margin-right:.55em;font-weight:700}
+.tariff[open] summary::before{content:"–"}
+.tariff ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px;max-width:19rem;font-variant-numeric:tabular-nums}
+.tariff li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed color-mix(in srgb,var(--fg) 18%,transparent);font-size:.84rem}
+.tariff li b{font-family:var(--mono);font-weight:600;font-size:.76rem;color:var(--muted)}
+.tariff-note{margin:8px 0 0;font-size:.74rem;color:var(--muted);max-width:26rem}

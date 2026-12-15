@@ -57,11 +57,20 @@ const pageSchema = {
           brand: { '@type': 'Brand', name: 'Exotic Whip' },
           description: pr.text,
           offers: {
-            '@type': 'Offer',
+            '@type': 'AggregateOffer',
             availability: 'https://schema.org/InStock',
             priceCurrency: 'EUR',
+            lowPrice: Math.min(...pr.prices.filter((t) => t.eur).map((t) => t.eur as number)),
+            highPrice: Math.max(...pr.prices.filter((t) => t.eur).map((t) => t.eur as number)),
+            offerCount: pr.prices.length,
             url: new URL(`#products`, origin).href,
-            seller: { '@id': `${origin.href}#local` }
+            seller: { '@id': `${origin.href}#local` },
+            priceSpecification: pr.prices.filter((t) => t.eur).map((t) => ({
+              '@type': 'UnitPriceSpecification',
+              price: t.eur,
+              priceCurrency: 'EUR',
+              eligibleQuantity: { '@type': 'QuantitativeValue', minValue: t.qty, maxValue: t.qty }
+            }))
           }
         }
       }))
@@ -196,7 +205,23 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
             <p class="tag"><span class="dot"></span>{p.name}</p>
             <h2>{p.claim[0]} <span class="plate">{p.claim[1]}</span></h2>
             <p class="chapter-text">{p.text}</p>
-            <p class="spec">Нето {p.net}{p.volume ? ` / съд ${p.volume}` : ''} / E942 (за храни) / партида / цена по телефона</p>
+            <p class="spec">
+              Нето {p.net}{p.volume ? ` / съд ${p.volume}` : ''} / E942 (за храни) / партида /
+              {p.prices[0].eur ? ` от ${p.prices[0].eur} €` : ' по договаряне'}
+            </p>
+            <details class="tariff">
+              <summary>Цени по количество</summary>
+              <ul>
+                {p.prices.map((t, ti) => (
+                  <li>
+                    <b>{t.qty}{t.qty === p.prices[p.prices.length - 1].qty && !t.eur ? '+' : ''} бр</b>
+                    <span>{t.eur ? `${t.eur} €` : 'по договаряне'}{t.eur && t.qty > 1 && ti + 1 < p.prices.length && p.prices[ti + 1].eur
+                      ? ` · ${(t.eur / t.qty).toFixed(2).replace('.', ',')} €/бр` : ''}</span>
+                  </li>
+                ))}
+              </ul>
+              <p class="tariff-note">Цените са с включена доставка из София. Банско — с уговорка.</p>
+            </details>
             <div class="chapter-cta">
               <a class="btn" href={site.phoneHref} aria-label={`Обади се за ${p.name}`}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z" /></svg>
@@ -229,7 +254,7 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
           <span class="line" style="--d:.47"><span>Взимаш повече —</span></span>
           <span class="line" style="--d:.54"><span class="plate">плащаш по-малко.</span></span>
         </h2>
-        <p class="wholesale-text rise" style="--d:.6">Кажи колко искаш. Цената идва веднага, без увъртане.</p>
+        <p class="wholesale-text rise" style="--d:.6">Кажи колко искаш. При 670 g шест бутилки излизат по-малко от 21 € едната — оттам надолу само с количество.</p>
         <ul class="terms">
           <li style="--d:.64;--chip:#FF2E93"><b><span data-count="5">5</span>+</b><span>бутилки: доставката е безплатна</span></li>
           <li style="--d:.69;--chip:#C6E820"><b><span data-count="30">30</span>+</b><span>бутилки: цената пада още</span></li>
