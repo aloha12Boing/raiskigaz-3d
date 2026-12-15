@@ -1,0 +1,7 @@
+{
+  "_note": "Shapes follow the owner's product photos (public/img). Units are decimetres. Sizes are approximate, not manufacturer specs.",
+  "ew2000":     { "r": 0.60,  "h": 3.30, "top": "cap",   "foot": "ring", "handle": true,  "label": "exotic", "name": "Exotic Whip", "size": "2000 g" },
+  "carbon1400": { "r": 0.48,  "h": 2.85, "top": "spike", "foot": "legs", "handle": false, "label": "carbon", "name": "Carbon Whip", "size": "1400 g" },
+  "ew670":      { "r": 0.40,  "h": 2.50, "top": "nub",   "foot": "legs", "handle": false, "label": "exotic", "name": "Exotic Whip", "size": "670 g" },
+  "hyper640":   { "r": 0.385, "h": 2.62, "top": "plug",  "foot": "legs", "handle": false, "label": "hyper",  "name": "Hyper Whip",  "size": "640 g" }
+}

@@ -1,0 +1,273 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, products, rooms, TRAVEL_FRAMES } from '../config/site';
+import { DOODLES_L, DOODLES_R, UNDERLINE, shaken } from '../hero/doodles';
+import { NOTE_EDGE, NOTE_LINES, MARK_LV, MARK_EUR, COIN_EDGE, COIN_LINES } from '../hero/cash';
+const base = import.meta.env.BASE_URL;
+const hero = products[0];
+const hero2 = products[1];
+const links = [
+  { href: '#products', label: 'Бутилки' },
+  { href: '#wholesale', label: 'На едро' },
+  { href: '#quote', label: 'Оферта' },
+  { href: '#faq', label: 'Въпроси' }
+];
+const ticker = ['Само за фирми', 'Food-grade N₂O', 'E942', 'Договор и фактура', 'Доставка до обекта', 'София целогодишно'];
+// Everything the scroll script needs to colour the rooms, in one attribute.
+// first screen: marker doodles (three shaken copies each, so the lines can boil) and the words on the tape
+const doodleSets = [DOODLES_L, DOODLES_R].map((set) => set.map((d) => ({ d, copies: shaken(d) })));
+// doodle money that flutters down behind the text: where each piece rests (and stays, with reduced motion), how long
+// its fall takes and how far into it it starts, its size and tilt
+const cash = [
+  { k: 'lv', x: 4, y: 22, t: 15, d: -3, s: 1, r: -14 }, { k: 'eur', x: 16, y: 78, t: 19, d: -11, s: 0.8, r: 22 },
+  { k: 'coin', x: 27, y: 12, t: 13, d: -6, s: 0.7, r: 0 }, { k: 'eur', x: 33, y: 55, t: 21, d: -16, s: 1.1, r: 8 },
+  { k: 'lv', x: 44, y: 90, t: 17, d: -1, s: 0.75, r: -26 }, { k: 'coin', x: 52, y: 40, t: 14, d: -9, s: 0.6, r: 0 },
+  { k: 'lv', x: 60, y: 8, t: 20, d: -13, s: 1.05, r: 17 }, { k: 'eur', x: 68, y: 68, t: 16, d: -5, s: 0.85, r: -9 },
+  { k: 'coin', x: 76, y: 28, t: 12, d: -2, s: 0.75, r: 0 }, { k: 'lv', x: 84, y: 84, t: 18, d: -8, s: 0.9, r: 28 },
+  { k: 'eur', x: 92, y: 46, t: 22, d: -18, s: 1, r: -18 }, { k: 'coin', x: 10, y: 50, t: 16, d: -12, s: 0.6, r: 0 }
+];
+const underline = shaken(UNDERLINE, 2);
+const tape = 'Food-grade N2O / E942 · Само за фирми · Фактура · ';
+const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesale: rooms.wholesale, paper: rooms.paper, chapters: products.map((p) => p.room) });
+---
+<Base>
+  <div class="room" aria-hidden="true"><div class="room-glow"></div><div class="room-shadow"></div></div>
+  <div class="stage" aria-hidden="true"></div>
+
+  <header class="bar" id="bar">
+    <a class="logo" href={base} aria-label={`${site.brand}, начало`}><span class="plate">{site.short}</span><span class="logo-city">София</span></a>
+    <nav class="bar-links" aria-label="Основна навигация">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+    <a class="btn btn-bar" href="#quote">Поискай оферта</a>
+    <details class="bar-menu">
+      <summary aria-label="Меню"><span class="burger" aria-hidden="true"></span></summary>
+      <nav aria-label="Меню">
+        {links.map((l) => <a href={l.href}>{l.label}</a>)}
+        <a href={site.phoneHref}>{site.phoneDisplay}</a>
+      </nav>
+    </details>
+  </header>
+
+  <main id="main" data-rooms={roomData} data-frames={TRAVEL_FRAMES} data-base={base}>
+    <section class="hero" id="top">
+      <div class="hero-pin">
+        <div class="hero-wall" aria-hidden="true"></div>
+        <div class="cash" aria-hidden="true">
+          <svg class="cash-shapes" width="0" height="0">
+            <symbol id="note-lv" viewBox="0 0 200 100"><path class="paper" d={NOTE_EDGE} />{NOTE_LINES.map((d) => <path d={d} />)}<path d={MARK_LV} /></symbol>
+            <symbol id="note-eur" viewBox="0 0 200 100"><path class="paper" d={NOTE_EDGE} />{NOTE_LINES.map((d) => <path d={d} />)}<path d={MARK_EUR} /></symbol>
+            <symbol id="coin" viewBox="0 0 100 100"><path class="paper" d={COIN_EDGE} />{COIN_LINES.map((d) => <path d={d} />)}</symbol>
+          </svg>
+          {cash.map((c) => (
+            <span class={`bill bill-${c.k}`} style={`--x:${c.x}%;--y:${c.y}svh;--t:${c.t}s;--d:${c.d}s;--s:${c.s};--r:${c.r}deg`}>
+              <svg viewBox={c.k === 'coin' ? '0 0 100 100' : '0 0 200 100'}><use href={c.k === 'coin' ? '#coin' : `#note-${c.k}`} /></svg>
+            </span>
+          ))}
+        </div>
+        <div class="hero-top">
+          <p class="tag"><span class="dot"></span>Food-grade N2O / E942</p>
+          <h1><span class="h1-big"><span class="mask"><span>Диазотен</span></span> <span class="mask"><span class="h1-out">оксид</span></span><svg class="h1-under" viewBox="0 0 600 40" aria-hidden="true">{[0, 1, 2].map((v) => <g class={`boil b${v}`}><g class="d ink-lime" style="--i:2;--t:.45s">{underline[v].map((p) => <path pathLength="1" d={p} />)}</g></g>)}</svg></span> <span class="plate">за професионалната кухня.</span></h1>
+          <p class="hero-line">Бутилки от 640 до 2000 грама за сифони и диспенсъри. С договор и фактура.</p>
+        </div>
+        {[0, 1].map((n) => (
+          <div class={n === 0 ? 'hero-stage' : 'hero-stage hero-stage2'}>
+            <div class="hero-spray" aria-hidden="true"></div>
+            {n === 0 && <div class="tape tape-a" aria-hidden="true"><div class="marquee" data-speed="44" data-rush="620">{Array.from({ length: 12 }, () => <span data-t={tape}></span>)}</div></div>}
+            <div class="doodles" aria-hidden="true">
+              <svg viewBox="0 0 780 1000">
+                {[0, 1, 2].map((v) => (
+                  <g class={`boil b${v}`}>
+                    {doodleSets[n].map(({ d, copies }) => (
+                      <g class={`d ink-${d.ink}${d.roomy ? ' roomy' : ''}${d.faint ? ' faint' : ''}`} style={`--i:${d.order};--t:${d.time ?? 0.4}s`}>{copies[v].map((p) => <path pathLength="1" d={p} />)}</g>
+                    ))}
+                  </g>
+                ))}
+              </svg>
+              {n === 0
+                ? <span class="note note-size roomy" data-t="2000 г" style="--i:6"></span>
+                : <><span class="note note-size roomy" data-t="1400 г" style="--i:7"></span><span class="note note-e roomy" data-t="E942" style="--i:8"></span></>}
+            </div>
+            {n === 0
+              ? <img class="hero-bottle" fetchpriority="high" src={`${base}img/${hero.img}`} alt={`${hero.name}, бутилка с food-grade N2O`} width={hero.imgW} height={hero.imgH} />
+              : <img class="hero-still2" src={`${base}img/${hero2.img}`} alt={`${hero2.name}, бутилка с food-grade N2O`} width={hero2.imgW} height={hero2.imgH} />}
+            <div class="hero-spin" data-bottle={n} aria-hidden="true"></div>
+            {n === 0 && (
+              <p class="hero-hint" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M3.5 12c0 2.2 3.8 4 8.5 4s8.5-1.8 8.5-4-3.8-4-8.5-4c-1.2 0-2.3.1-3.3.3M8.7 8.3l2.6-2.4M8.7 8.3l3 1.7" /></svg>
+                Завърти
+              </p>
+            )}
+          </div>
+        ))}
+        <div class="hero-bottom">
+          <div class="hero-cta">
+            <a class="btn btn-big" href={site.phoneHref}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z" /></svg>
+              Обади се, брат
+            </a>
+            {site.telegram && (
+              <a class="btn btn-big btn-ghost" href={site.telegram} target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.6 2.9 10.8c-.9.35-.88 1.1-.16 1.33l4.7 1.47 1.8 5.6c.22.62.4.86.83.86.42 0 .6-.19.84-.42l2.3-2.24 4.76 3.52c.87.48 1.5.23 1.72-.81l3.1-14.6c.32-1.28-.49-1.86-1.3-1.5zM8.2 13.2l9.6-6.05c.45-.27.86-.12.52.18l-7.9 7.14-.3 3.3z" /></svg>
+                Пиши в Telegram
+              </a>
+            )}
+          </div>
+          <ul class="facts">
+            <li>Само за фирми</li>
+            <li>Фактура и банков превод</li>
+            <li>София целогодишно</li>
+          </ul>
+          <p class="compliance">Не продаваме на физически лица. За хранителни цели. Не за директно вдишване.</p>
+        </div>
+        <div class="hero-flood" aria-hidden="true"></div>
+      </div>
+      <div class="hero-front" aria-hidden="true">
+        <div class="tape tape-b"><div class="marquee" data-speed="-36" data-rush="620">{Array.from({ length: 6 }, () => <span data-t={tape}></span>)}</div></div>
+        <div class="tape tape-c"><div class="marquee" data-speed="30" data-rush="620">{Array.from({ length: 6 }, () => <span data-t={tape}></span>)}</div></div>
+      </div>
+    </section>
+
+    <section class="travel" id="products" aria-label="Бутилки">
+      <div class="travel-stage" aria-hidden="true"><canvas id="scrub" width="500" height="700"></canvas></div>
+      {products.map((p, i) => (
+        <article class="chapter product" data-chapter={i} data-product={p.id} data-still={`${base}img/${p.img}`} data-still-alt={`${p.name}, 3D визуализация`}>
+          <span class="ghost" data-ghost={p.ghost} aria-hidden="true"></span>
+          <noscript><img class="chapter-still" src={`${base}img/${p.img}`} alt={`${p.name}, 3D визуализация`} width={p.imgW} height={p.imgH} loading="lazy" /></noscript>
+          <div class="chapter-copy">
+            <p class="tag"><span class="dot"></span>{p.name}</p>
+            <h2>{p.claim[0]} <span class="plate">{p.claim[1]}</span></h2>
+            <p class="chapter-text">{p.text}</p>
+            <p class="spec">Нето {p.net}{p.volume ? ` / съд ${p.volume}` : ''} / E942 / цена по оферта</p>
+            <div class="chapter-cta">
+              <a class="btn" href={site.phoneHref} aria-label={`Обади се за ${p.name}`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z" /></svg>
+                Обади се
+              </a>
+              {site.telegram && (
+                <a class="btn btn-ghost" href={site.telegram} target="_blank" rel="noopener" aria-label={`Пиши в Telegram за ${p.name}`}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.6 2.9 10.8c-.9.35-.88 1.1-.16 1.33l4.7 1.47 1.8 5.6c.22.62.4.86.83.86.42 0 .6-.19.84-.42l2.3-2.24 4.76 3.52c.87.48 1.5.23 1.72-.81l3.1-14.6c.32-1.28-.49-1.86-1.3-1.5zM8.2 13.2l9.6-6.05c.45-.27.86-.12.52.18l-7.9 7.14-.3 3.3z" /></svg>
+                  Telegram
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="wholesale" id="wholesale">
+      <div class="ws-back" aria-hidden="true">
+        <div class="ws-aurora"><i></i><i></i><i></i></div>
+        <div class="ws-word"><div class="marquee" data-speed="54">{Array.from({ length: 8 }, () => <span data-t="На едро"></span>)}</div></div>
+        <div class="ws-word ws-word-b"><div class="marquee" data-speed="-42">{Array.from({ length: 8 }, () => <span data-t="Обем / График / Фактура"></span>)}</div></div>
+      </div>
+      <figure class="wholesale-visual">
+        <img src={`${base}img/family.webp`} alt="Четирите бутилки една до друга, 3D визуализация" width="1400" height="788" loading="lazy" decoding="async" />
+      </figure>
+      <div class="wholesale-copy">
+        <p class="tag rise" style="--d:.42"><span class="dot"></span>На едро</p>
+        <h2>
+          <span class="line" style="--d:.47"><span>За заведения,</span></span>
+          <span class="line" style="--d:.54"><span class="plate">които не спират.</span></span>
+        </h2>
+        <p class="wholesale-text rise" style="--d:.6">Редовен график, една фактура и цена, която пада с обема.</p>
+        <ul class="terms">
+          <li style="--d:.64;--chip:#FF2E93"><b><span data-count="5">5</span>+</b><span>бутилки: безплатна доставка</span></li>
+          <li style="--d:.69;--chip:#C6E820"><b><span data-count="30">30</span>+</b><span>бутилки: индивидуална цена</span></li>
+          <li style="--d:.74;--chip:#FF8A1F"><b>Фактура</b><span>плащане с банков превод</span></li>
+          <li style="--d:.79;--chip:#18D6FF"><b>График</b><span>редовни доставки по договаряне</span></li>
+        </ul>
+        <a class="btn rise" style="--d:.85" href="#quote">Поискай оферта</a>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track marquee" data-speed="70" data-rush="900">
+        {[0, 1, 2, 3].map(() => ticker.map((t) => <span>{t}</span>))}
+      </div>
+    </div>
+
+    <section class="quote" id="quote">
+      <div class="sheet">
+        <div class="sheet-head">
+          <p class="tag"><span class="dot"></span>Оферта</p>
+          <h2>Обадете се <span class="plate">от името на фирмата.</span></h2>
+          <p class="sheet-text">Връщаме цена и график според количествата.</p>
+          <svg class="badge" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><path id="badge-ring" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+            <text><textPath href="#badge-ring" textLength="486" lengthAdjust="spacing">САМО ЗА ФИРМИ / E942 / FOOD-GRADE / N2O /</textPath></text>
+            <circle cx="100" cy="100" r="34" />
+          </svg>
+        </div>
+        <div class="sheet-body">
+          <a class="sheet-phone" href={site.phoneHref} aria-label={site.phoneDisplay}>
+            {[...site.phoneDisplay].map((ch, i) => <span class="digit" style={`--i:${i}`} aria-hidden="true">{ch === ' ' ? ' ' : ch}</span>)}
+          </a>
+          <dl class="sheet-list">
+            <div><dt>Фирма и ЕИК</dt><dd>за договора и фактурата</dd></div>
+            <div><dt>Вид и адрес на обекта</dt><dd>докъде доставяме</dd></div>
+            <div><dt>Количества</dt><dd>кои бутилки и по колко</dd></div>
+            <div><dt>Колко често</dt><dd>еднократно или по график</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq" id="faq">
+      <div class="wrap faq-grid">
+        <div>
+          <p class="tag"><span class="dot"></span>Въпроси</p>
+          <h2>Преди да поискате <span class="plate">оферта.</span></h2>
+        </div>
+        <div class="faq-list">
+          <details><summary>Кой може да поръчва?</summary><p>Фирми и регистрирани обекти, които работят с храна: сладкарници, ресторанти, кетъринг, хотели, барове с кухня. Не продаваме на физически лица.</p></details>
+          <details><summary>Какво е N2O (E942)?</summary><p>Диазотен оксид с хранително качество, разрешена добавка E942. В кухнята се ползва в сифони и диспенсъри за бита сметана, мусове и еспуми.</p></details>
+          <details><summary>Какво ви трябва за оферта?</summary><p>Име на фирмата, ЕИК, адрес на обекта и ориентировъчни количества. Ако искате редовни доставки, кажете и колко често.</p></details>
+          <details><summary>Как се плаща?</summary><p>По фактура, с банков превод. Цената е според обема и графика и я получавате в офертата.</p></details>
+          <details><summary>Докъде доставяте?</summary><p>До обекти в София през цялата година. За сезонни обекти в Банско, Слънчев бряг и Созопол уговаряме доставка по заявка.</p></details>
+          <details><summary>Как се съхраняват бутилките?</summary><p>Бутилките са съдове под налягане. Дръжте ги изправени, на хладно, далеч от топлина и пряко слънце, и ги ползвайте само със съответния регулатор и сифон.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="contact">
+    <div class="footer-film" aria-hidden="true">
+      <video data-autoplay muted loop playsinline preload="none" data-poster={`${base}img/cream.webp`} width="896" height="384">
+        <source src={`${base}video/cream.mp4`} type="video/mp4" />
+      </video>
+    </div>
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-call">
+          <p class="tag"><span class="dot"></span>За фирми и обекти</p>
+          <a class="footer-phone" href={site.phoneHref}>{site.phoneDisplay}</a>
+          <a class="quiet" href="#quote">Поискай оферта</a>
+        </div>
+        <div class="footer-col">
+          <h2>Покритие</h2>
+          <p>София, целогодишно</p>
+          <p>Банско, Слънчев бряг и Созопол по заявка</p>
+          <p>Доставка до обекта, с фактура</p>
+        </div>
+        <div class="footer-col">
+          <h2>Безопасност</h2>
+          <p>Съд под налягане. Да се използва само със съответен сифон или диспенсър. Да се съхранява далеч от деца, топлина и пряка слънчева светлина. Не пробивайте и не изгаряйте.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 {site.brand}</span>
+        <span>Food-grade N2O (E942). Само за фирми. Не за директно вдишване.</span>
+        <a href="#main">Нагоре</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    import '../scripts/page.ts';
+  </script>
+  <script>
+    import '../stage/boot.ts';
+  </script>
+</Base>

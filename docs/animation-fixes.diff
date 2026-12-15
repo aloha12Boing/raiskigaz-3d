@@ -1,0 +1,677 @@
+--- a/src/styles/global.css
++++ b/src/styles/global.css
+@@ -38,7 +38,6 @@
+   --sans:Onest,system-ui,sans-serif;
+   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+   --ease:cubic-bezier(.2,.7,.2,1);
+-  transition:--room .7s linear,--glow .7s linear;
+ }
+ *{box-sizing:border-box}
+ html{background:var(--night);scroll-behavior:smooth;scroll-padding-top:var(--bar-h);overflow-x:clip}
+@@ -58,8 +57,9 @@
+ .wrap{max-width:1240px;margin:0 auto}
+ 
+ /* ---------- the room ---------- */
+-.room{position:fixed;inset:0;z-index:0;background:var(--room);pointer-events:none;overflow:hidden}
+-.room-glow{position:absolute;left:50%;top:40%;width:min(84vh,96vw);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 82%,transparent),color-mix(in srgb,var(--glow) 34%,transparent) 46%,transparent 74%);opacity:calc(var(--presence) * .92);animation:breathe 3.4s ease-in-out infinite}
++/* The colour fades on the layers that show it. A transition on <html> would restyle the whole page every frame. */
++.room{position:fixed;inset:0;z-index:0;background:var(--room);pointer-events:none;overflow:hidden;--presence:0;transition:background-color .7s linear}
++.room-glow{transition:--glow .7s linear;position:absolute;left:50%;top:40%;width:min(84vh,96vw);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 82%,transparent),color-mix(in srgb,var(--glow) 34%,transparent) 46%,transparent 74%);opacity:calc(var(--presence) * .92);animation:breathe 3.4s ease-in-out infinite}
+ .room-shadow{position:absolute;left:50%;top:67.5%;width:min(36vh,44vw);height:3.4vh;translate:-50% 0;background:radial-gradient(closest-side,rgba(0,0,0,.36),transparent);opacity:var(--presence);animation:breathe 3.4s ease-in-out infinite reverse}
+ :root[data-dark="true"] .room-shadow{opacity:0}
+ @keyframes breathe{0%,100%{scale:1}50%{scale:1.09}}
+@@ -70,7 +70,7 @@
+ h1,h2{font-family:var(--sans);font-weight:700;letter-spacing:-.03em;line-height:1.06;text-wrap:balance}
+ h2{font-size:clamp(1.75rem,4.4vw,3.4rem)}
+ .plate{background:var(--plate-bg);color:var(--plate-fg);padding:.02em .26em .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+-.tag{display:inline-flex;align-items:center;gap:.7em;font-family:var(--mono);font-weight:600;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
++.tag{display:inline-flex;align-items:center;gap:1.15em;font-family:var(--mono);font-weight:600;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+ .dot{width:8px;height:8px;border-radius:50%;background:var(--glow);box-shadow:0 0 0 0 color-mix(in srgb,var(--glow) 70%,transparent);animation:ping 2.2s ease-out infinite}
+ @keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--glow) 70%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+ .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;background:var(--btn-bg);color:var(--btn-fg);font-family:var(--mono);font-weight:600;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border:0;border-radius:2px;cursor:pointer;transition:translate .16s var(--ease),box-shadow .16s var(--ease)}
+@@ -101,19 +101,20 @@
+ .bar-menu[open] .burger::before{translate:0 0;rotate:45deg}
+ .bar-menu[open] .burger::after{translate:0 0;rotate:-45deg}
+ .bar-menu summary::-webkit-details-marker{display:none}
+-.bar-menu nav{position:absolute;left:0;right:0;top:var(--bar-h);display:flex;flex-direction:column;padding:8px var(--pad) 20px;background:var(--room);border-bottom:1px solid color-mix(in srgb,var(--fg) 16%,transparent)}
++.bar-menu nav{position:absolute;left:0;right:0;top:var(--bar-h);max-height:calc(100svh - var(--bar-h));overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:8px var(--pad) 20px;background:var(--room);border-bottom:1px solid color-mix(in srgb,var(--fg) 16%,transparent)}
++.bar-menu:not([open]) nav{display:none}
+ .bar-menu nav a{min-height:52px;display:flex;align-items:center;font-size:1rem;border-bottom:1px solid color-mix(in srgb,var(--fg) 12%,transparent)}
+ 
+ /* ---------- first screen: the night kitchen ---------- */
+-.hero{position:relative;height:100svh;min-height:620px;--h:0}
+-.hero-pin{position:relative;height:100%;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(var(--bar-h) + clamp(14px,3.4vh,40px)) var(--pad) clamp(14px,2.6vh,30px)}
++.hero{position:relative;--h:0}
++.hero-pin{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(var(--bar-h) + clamp(14px,3.4vh,40px)) var(--pad) clamp(14px,2.6vh,30px)}
+ .hero-film{position:absolute;top:0;bottom:0;left:50%;aspect-ratio:16/9;translate:-50% 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+ .hero-film video{width:100%;height:100%;object-fit:cover}
+ .hero-film::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,16,21,.9) 0%,rgba(14,16,21,.5) 24%,transparent 44%,transparent 66%,rgba(14,16,21,.9) 92%)}
+ .hero-top,.hero-bottom{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+ h1{font-size:clamp(2rem,4.3vw,4rem);max-width:17em;margin-top:.45em}
+ .hero-line{margin-top:.9rem;font-size:clamp(1rem,1.2vw,1.12rem);max-width:44rem}
+-.hero-bottle{position:absolute;z-index:1;left:50%;bottom:15.5%;height:47%;width:auto;max-width:none;translate:-50% 0;filter:drop-shadow(0 10px 22px rgba(0,0,0,.55))}
++.hero-bottle{position:relative;z-index:1;flex:1 1 0;min-height:clamp(120px,26svh,240px);max-height:46svh;width:auto;max-width:72%;object-fit:contain;margin:6px 0;filter:drop-shadow(0 10px 22px rgba(0,0,0,.55))}
+ .facts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:14px;font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+ .facts li{display:inline-flex;align-items:center;gap:.7em}
+ .facts li::before{content:"";width:5px;height:5px;background:var(--lamp)}
+@@ -126,23 +127,25 @@
+ .chapter-still{width:min(58vw,280px);margin:0 auto 20px;filter:drop-shadow(0 16px 18px rgba(0,0,0,.28))}
+ .ghost{display:none}
+ .ghost::before{content:attr(data-ghost)}
+-.chapter-copy{position:relative;z-index:2;max-width:46rem;margin:0 auto;display:flex;flex-direction:column;align-items:center}
++.chapter-copy{position:relative;z-index:2;max-width:46rem;margin:0 auto;display:flex;flex-direction:column;align-items:center;transition:--room .7s linear}
+ .chapter-copy::before{content:"";position:absolute;inset:-22% -14%;z-index:-1;background:radial-gradient(closest-side,var(--room),color-mix(in srgb,var(--room) 70%,transparent) 60%,transparent)}
+ .chapter h2{margin-top:.5em}
+ .chapter-text{margin-top:.8rem;font-size:clamp(1.05rem,1.4vw,1.25rem);max-width:32rem}
+ .spec{margin-top:1rem;font-family:var(--mono);font-weight:600;font-size:.74rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+ 
+ /* ---------- wholesale: a loud blue room with drifting colour, running words and text that arrives with the scroll ----------
+-   --w runs 0..1 as the section comes in (page.ts); every moving piece carries its own start, --d. */
+-.wholesale{position:relative;overflow:clip;padding:clamp(72px,11vw,150px) var(--pad);background:#2540F0;color:var(--fg);--w:1;--fg:#F1EFEA;--muted:#D5DAFF;--glow:#FF2E93;--plate-bg:#F7C948;--plate-fg:#121212;--btn-bg:#F7C948;--btn-fg:#121212}
++   page.ts gives every moving piece its own --w as it rises through the lower part of the screen; --d is its order. */
++.wholesale{position:relative;z-index:2;overflow:clip;padding:clamp(72px,11vw,150px) var(--pad);background:#2540F0;color:var(--fg);--w:1;--fg:#F1EFEA;--muted:#D5DAFF;--glow:#FF2E93;--plate-bg:#F7C948;--plate-fg:#121212;--btn-bg:#F7C948;--btn-fg:#121212}
+ .ws-back{position:absolute;inset:0;overflow:hidden;pointer-events:none}
++/* in the flowing layout the light stays behind the picture, so the text below keeps its contrast on plain blue */
++.ws-aurora{position:absolute;left:0;right:0;top:0;height:calc(clamp(72px,11vw,150px) + 46vw);max-height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+ .ws-aurora i{position:absolute;border-radius:50%;filter:blur(72px);opacity:.82;animation:drift 15s ease-in-out infinite alternate}
+ .ws-aurora i:nth-child(1){width:52vmax;height:52vmax;right:-12vmax;top:-14vmax;background:#FF2E93}
+-.ws-aurora i:nth-child(2){width:44vmax;height:44vmax;right:8vmax;bottom:-18vmax;background:#18D6FF;animation-duration:19s;animation-delay:-6s}
++.ws-aurora i:nth-child(2){width:44vmax;height:44vmax;right:30vw;top:-22vmax;background:#18D6FF;animation-duration:19s;animation-delay:-6s}
+ .ws-aurora i:nth-child(3){width:30vmax;height:30vmax;right:30vmax;top:22%;background:#FF8A1F;animation-duration:23s;animation-delay:-11s;opacity:.6}
+ @keyframes drift{0%{translate:0 0;scale:1}50%{translate:-7vmax 5vmax;scale:1.16}100%{translate:5vmax -6vmax;scale:.92}}
+ .ws-word{position:absolute;left:0;top:8%;white-space:nowrap;font-weight:700;font-size:clamp(5rem,17vw,17rem);line-height:1;letter-spacing:-.04em;text-transform:uppercase;color:transparent;-webkit-text-stroke:2px rgba(241,239,234,.3)}
+-.ws-word-b{top:auto;bottom:6%;font-size:clamp(3rem,9vw,9rem);-webkit-text-stroke:1.5px rgba(241,239,234,.24)}
++.ws-word-b{display:none;top:auto;bottom:6%;font-size:clamp(3rem,9vw,9rem);-webkit-text-stroke:1.5px rgba(241,239,234,.24)}
+ .marquee{display:flex;width:max-content;will-change:transform}
+ /* decoration, so the words are generated content, not text in the page */
+ .ws-word span{padding-right:.45em}
+@@ -222,19 +225,38 @@
+ }
+ 
+ /* ---------- phones with motion: bottles scrub on a canvas (html.scrub is set by page.ts) ---------- */
+-html.scrub .travel-stage{display:block;position:sticky;top:var(--bar-h);height:56svh;margin-bottom:-56svh;z-index:1;pointer-events:none}
+-html.scrub .travel-stage canvas{position:absolute;left:50%;top:52%;height:90%;width:auto;translate:-50% -50%;opacity:var(--so);filter:drop-shadow(0 16px 16px rgba(0,0,0,.26))}
++html.scrub{--stage-h:clamp(150px,calc(100svh - var(--bar-h) - 16.5rem),56svh)}
++html.scrub .travel-stage{display:block;position:sticky;top:var(--bar-h);height:var(--stage-h);margin-bottom:calc(var(--stage-h) * -1);z-index:1;pointer-events:none}
++html.scrub .travel-stage canvas{position:absolute;left:50%;top:52%;height:90%;width:auto;translate:-50% -50%;opacity:var(--so)}
+ html.scrub .chapter{height:150svh;padding-top:0;padding-bottom:0}
+ html.scrub .chapter-still{display:none}
+-html.scrub .chapter-copy{position:sticky;top:calc(var(--bar-h) + 56svh);opacity:var(--o)}
+-html.scrub .room-glow{top:calc(var(--bar-h) + 29svh)}
+-html.scrub .room-shadow{top:calc(var(--bar-h) + 53svh)}
++html.scrub .chapter-copy{position:sticky;top:calc(var(--bar-h) + var(--stage-h));opacity:var(--o)}
++html.scrub .room-glow{top:calc(var(--bar-h) + var(--stage-h) * .52);width:min(var(--stage-h) * 1.5,96vw)}
++html.scrub .room-shadow{top:calc(var(--bar-h) + var(--stage-h) * .93)}
+ html.scrub .ghost{display:block;position:sticky;top:calc(var(--bar-h) + 6svh);height:0;font-weight:700;font-size:44vw;line-height:.8;letter-spacing:-.07em;white-space:nowrap;color:color-mix(in srgb,var(--fg) 9%,transparent);translate:calc((.5 - var(--p)) * 36vw) 0;opacity:var(--o);pointer-events:none}
+ 
++/* ---------- short landscape screens: too low to stack, so the bottle stands beside the text ---------- */
++@media (max-height:520px) and (orientation:landscape){
++  .hero-pin{display:grid;grid-template-columns:minmax(0,34%) 1fr;grid-template-rows:auto auto;align-items:center;column-gap:clamp(12px,3vw,32px);text-align:left;padding-top:calc(var(--bar-h) + 10px)}
++  .hero-top,.hero-bottom{align-items:flex-start;grid-column:2}
++  .hero-bottle{grid-column:1;grid-row:1 / span 2;max-height:calc(100svh - var(--bar-h) - 24px);max-width:100%;justify-self:center;min-height:0;height:calc(100svh - var(--bar-h) - 24px)}
++  h1{font-size:clamp(1.5rem,4.6vw,2.4rem)}
++  .facts{justify-content:flex-start}
++  html.scrub{--stage-h:calc(100svh - var(--bar-h))}
++  html.scrub .travel-stage{width:36%}
++  html.scrub .chapter-copy{top:calc(var(--bar-h) + 8px);margin-left:38%;width:60%;max-width:none;align-items:flex-start;text-align:left}
++  html.scrub .chapter h2{font-size:clamp(1.3rem,3.6vw,1.9rem)}
++  html.scrub .chapter-text{font-size:1rem;margin-top:.5rem}
++  html.scrub .spec{margin-top:.6rem}
++  html.scrub .room-glow{left:18%;width:min(var(--stage-h) * 1.3,40vw)}
++  html.scrub .room-shadow{left:18%}
++  html.scrub .ghost{font-size:30vw}
++}
++
+ /* ---------- with the 3D stage (roomy screen, motion allowed, WebGL2) ---------- */
+ @media (min-width:900px) and (min-height:560px) and (prefers-reduced-motion:no-preference){
+   html:not(.no-stage) .hero{height:190vh}
+-  html:not(.no-stage) .hero-pin{position:sticky;top:0;height:100vh}
++  html:not(.no-stage) .hero-pin{position:sticky;top:0;height:100vh;min-height:0}
+   html:not(.no-stage) .hero-bottle{display:none}
+   html:not(.no-stage) .hero-film{opacity:calc(1 - (var(--h) - .2) * 2.6);scale:calc(1 + var(--h) * .16)}
+   html:not(.no-stage) .hero-top{opacity:calc(1 - var(--h) * 3.4);translate:0 calc(var(--h) * -90px)}
+@@ -243,16 +265,29 @@
+ 
+   html:not(.no-stage) .chapter{height:150vh;padding-top:0;padding-bottom:0}
+   html:not(.no-stage) .chapter-still{display:none}
+-  html:not(.no-stage) .chapter-copy{position:sticky;top:68vh;opacity:var(--o)}
++  html:not(.no-stage){--hold:min(68vh,calc(100vh - 17.5rem))}
++  html:not(.no-stage) .chapter-copy{position:sticky;top:var(--hold);opacity:var(--o)}
++  html:not(.no-stage) .room-glow{top:calc((var(--hold) + 9vh) / 2);width:min(calc((var(--hold) - 21vh) * 1.8),96vw)}
++  html:not(.no-stage) .room-shadow{top:calc(var(--hold) - 5.5vh)}
+   html:not(.no-stage) .ghost{display:block;position:sticky;top:17vh;height:0;font-weight:700;font-size:35vw;line-height:.8;letter-spacing:-.07em;white-space:nowrap;color:color-mix(in srgb,var(--fg) 9%,transparent);translate:calc((.5 - var(--p)) * 36vw) 0;opacity:var(--o);pointer-events:none}
+ 
+-  html:not(.no-stage) .wholesale{background:none;height:190vh;padding-top:0;padding-bottom:0}
++  html:not(.no-stage) .wholesale{z-index:auto;background:none;height:190vh;padding-top:0;padding-bottom:0}
+   html:not(.no-stage) .wholesale-visual{display:none}
+   html:not(.no-stage) .ws-back{position:sticky;inset:auto;top:0;height:100vh;margin:0 calc(var(--pad) * -1) -100vh;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
++  html:not(.no-stage) .ws-aurora{position:static;height:auto;max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none}
++  html:not(.no-stage) .ws-aurora i:nth-child(2){right:8vmax;top:auto;bottom:-18vmax}
++  html:not(.no-stage) .ws-word-b{display:block}
+   html:not(.no-stage) .ws-word{-webkit-mask-image:linear-gradient(90deg,transparent 34%,#000 56%);mask-image:linear-gradient(90deg,transparent 34%,#000 56%)}
+   html:not(.no-stage) .wholesale-copy{position:sticky;top:0;height:100vh;justify-content:center;width:min(36vw,34rem)}
+ }
+ 
++/* ---------- 3D stage on a screen taller than wide: text on top, pallet below ---------- */
++@media (min-width:900px) and (min-height:560px) and (prefers-reduced-motion:no-preference) and (max-aspect-ratio:1/1){
++  html:not(.no-stage) .wholesale-copy{justify-content:flex-start;padding-top:calc(var(--bar-h) + 5vh);width:min(86vw,36rem)}
++  html:not(.no-stage) .ws-word{-webkit-mask-image:none;mask-image:none}
++  html:not(.no-stage) .ws-word:not(.ws-word-b){top:40%}
++}
++
+ /* ---------- small screens ---------- */
+ @media(max-width:899px){
+   .bar{grid-template-columns:1fr auto auto;gap:10px}
+@@ -274,7 +309,7 @@
+ }
+ @media(prefers-reduced-motion:reduce){
+   html{scroll-behavior:auto}
+-  :root{transition:none}
++  .room,.room-glow,.chapter-copy,.bar{transition:none}
+   html.js .sheet-phone .digit{translate:0 0}
+   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ }
+--- a/src/scripts/page.ts
++++ b/src/scripts/page.ts
+@@ -24,13 +24,45 @@
+ const motionOk = !reduced.matches;
+ const webgl2 = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+ 
++/** Write a custom property only when its value changes, so an idle scroll frame costs no style work. */
++const written = new WeakMap<HTMLElement, Map<string, string>>();
++function setVar(el: HTMLElement, name: string, value: string) {
++  let map = written.get(el);
++  if (!map) written.set(el, (map = new Map()));
++  if (map.get(name) === value) return;
++  map.set(name, value);
++  el.style.setProperty(name, value);
++}
++
++const hero = document.getElementById('top')!;
++const travel = document.getElementById('products')!;
++const chapters = [...travel.querySelectorAll<HTMLElement>('.chapter')];
++const firstCopy = travel.querySelector<HTMLElement>('.chapter-copy')!;
++const wholesale = document.getElementById('wholesale')!;
++const quote = document.getElementById('quote')!;
++const faq = document.getElementById('faq')!;
++const bar = document.getElementById('bar')!;
++const roomEl = document.querySelector<HTMLElement>('.room')!;
++const reveals = [...wholesale.querySelectorAll<HTMLElement>('.rise, .line, .terms li')].map((el) => ({ el, d: Number(el.style.getPropertyValue('--d')) }));
++const counts = [...wholesale.querySelectorAll<HTMLElement>('[data-count]')].map((el) => ({ el, n: Number(el.dataset.count), li: el.closest('li') as HTMLElement }));
++
+ /* ---------- which way the bottles are drawn: 3D stage, canvas frames, or stills ---------- */
++let scrubbing = false;
++let holdPx = 0;
+ function setMode() {
+   S.stage = motionOk && roomy.matches && webgl2;
++  scrubbing = motionOk && !S.stage;
+   root.classList.toggle('no-stage', !S.stage);
+-  root.classList.toggle('scrub', motionOk && !S.stage);
++  root.classList.toggle('scrub', scrubbing);
++  layout();
++}
++/** Things that only change with the layout: where a chapter's text comes to rest, and how wide the marquees are. */
++function layout() {
++  const top = parseFloat(getComputedStyle(firstCopy).top);
++  holdPx = Number.isFinite(top) ? top : window.innerHeight * 0.6;
++  S.hold = holdPx / window.innerHeight;
++  for (const m of marquees) m.half = m.el.scrollWidth / 2;
+ }
+-setMode();
+ 
+ /* ---------- smooth scroll (fine pointer, motion allowed) ---------- */
+ if (motionOk && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+@@ -54,15 +86,6 @@
+   el.dataset.dark = String(r.dark);
+ }
+ 
+-const hero = document.getElementById('top')!;
+-const travel = document.getElementById('products')!;
+-const chapters = [...travel.querySelectorAll<HTMLElement>('.chapter')];
+-const wholesale = document.getElementById('wholesale')!;
+-const quote = document.getElementById('quote')!;
+-const faq = document.getElementById('faq')!;
+-const bar = document.getElementById('bar')!;
+-const counts = motionOk ? [...wholesale.querySelectorAll<HTMLElement>('[data-count]')] : [];
+-
+ let roomKey = '';
+ let barKey = '';
+ let lastY = window.scrollY;
+@@ -71,56 +94,66 @@
+ 
+ function measure() {
+   raf = 0;
++
++  /* --- read: every measurement first, so the frame lays out once --- */
+   const vh = window.innerHeight;
+   const now = performance.now();
+   const y = window.scrollY;
++  const hr = hero.getBoundingClientRect();
++  const tr = travel.getBoundingClientRect();
++  const wr = wholesale.getBoundingClientRect();
++  const qr = quote.getBoundingClientRect();
++  const faqTop = faq.getBoundingClientRect().top;
++  const bh = bar.offsetHeight;
++  const nearWholesale = wr.top < vh * 1.2 && wr.bottom > -vh * 0.2;
++  const tops = motionOk && nearWholesale ? reveals.map((r) => r.el.getBoundingClientRect().top) : null;
++  const liTops = motionOk && nearWholesale ? counts.map((c) => c.li.getBoundingClientRect().top) : null;
++
++  /* --- state --- */
+   const dt = Math.max(1, now - lastT) / 1000;
+   S.vel += ((Math.abs(y - lastY) / vh) / dt - S.vel) * 0.25;
+   lastY = y;
+   lastT = now;
+-
+-  // first screen
+-  const hr = hero.getBoundingClientRect();
+   S.hero = S.stage ? clamp01(-hr.top / Math.max(1, hr.height - vh)) : clamp01(-hr.top / (hr.height * 0.7));
+-  hero.style.setProperty('--h', S.hero.toFixed(4));
+-  hero.classList.toggle('is-released', S.hero > 0.32);
+-
+-  // the travel: cf counts chapters from the line where a chapter's text comes to rest
+-  const tr = travel.getBoundingClientRect();
+   const chH = tr.height / chapters.length;
+-  const hold = S.stage ? 0.68 : (64 + vh * 0.56) / vh;
+-  S.cf = (vh * hold - tr.top) / chH;
++  // cf counts chapters from the line where a chapter's text comes to rest
++  S.cf = (holdPx - tr.top) / chH;
+   S.chapter = clamp(Math.floor(S.cf), 0, chapters.length - 1);
+-  const moving = S.stage || root.classList.contains('scrub');
++  S.build = clamp01((vh - wr.top) / vh);
++  S.live = qr.top > 0;
++  const moving = S.stage || scrubbing;
++
++  /* --- write --- */
++  setVar(hero, '--h', S.hero.toFixed(3));
++  hero.classList.toggle('is-released', S.hero > 0.32);
++
+   if (moving) {
+     // the canvas bottle leaves with the last chapter's text instead of riding into the next section
+-    travel.style.setProperty('--so', (clamp01((S.cf + 0.3) / 0.2) * clamp01((chapters.length - 0.04 - S.cf) / 0.12)).toFixed(3));
++    const alone = clamp01((S.cf + 0.3) / 0.2) * clamp01((chapters.length - 0.04 - S.cf) / 0.12);
++    setVar(travel, '--so', alone.toFixed(2));
+     chapters.forEach((ch, i) => {
+       const t = S.cf - i;
+       const o = clamp01((t + 0.24) / 0.18) * clamp01((0.88 - t) / 0.14);
+-      ch.style.setProperty('--o', o.toFixed(3));
+-      ch.style.setProperty('--p', clamp(t, -0.3, 1.2).toFixed(4));
++      setVar(ch, '--o', o.toFixed(2));
++      setVar(ch, '--p', clamp(t, -0.3, 1.2).toFixed(3));
+     });
++    // the light behind the bottle shows only while a bottle floats alone
++    const presence = S.stage ? smooth(clamp01((S.hero - 0.35) / 0.5)) * (1 - clamp01(S.build * 3)) : alone;
++    setVar(roomEl, '--presence', presence.toFixed(2));
+   }
+ 
+-  // wholesale and the end of the stage
+-  const wr = wholesale.getBoundingClientRect();
+-  S.build = clamp01((vh - wr.top) / vh);
+-  // wholesale text comes in line by line with the scroll, and the numbers count up
+-  const w = clamp01((vh - wr.top) / (vh * 1.25));
+-  wholesale.style.setProperty('--w', w.toFixed(4));
+-  for (const el of counts) {
+-    const n = Math.round(Number(el.dataset.count) * smooth(clamp01((w - Number(el.dataset.d) + 0.12) / 0.16)));
+-    if (el.textContent !== String(n)) el.textContent = String(n);
++  // wholesale: each piece comes in as it rises through the lower part of the screen, and the numbers count up.
++  // Driven by where the piece is, not by the section, so it is right in every layout. Never with reduced motion.
++  if (tops && liTops) {
++    reveals.forEach((r, i) => {
++      const prog = clamp01((vh * 0.98 - tops[i]) / (vh * 0.14));
++      setVar(r.el, '--w', (r.d - (1 - prog) / 7).toFixed(3));
++    });
++    counts.forEach((c, i) => {
++      const n = String(Math.round(c.n * smooth(clamp01((vh * 0.96 - liTops[i]) / (vh * 0.22)))));
++      if (c.el.textContent !== n) c.el.textContent = n;
++    });
+   }
+-  const qr = quote.getBoundingClientRect();
+-  S.live = qr.top > 0;
+-
+-  // the light behind the bottle shows only while a bottle floats alone
+-  const inTravel = S.stage
+-    ? smooth(clamp01((S.hero - 0.35) / 0.5)) * (1 - clamp01(S.build * 3))
+-    : moving ? clamp01((S.cf + 0.3) / 0.2) * clamp01((chapters.length - 0.04 - S.cf) / 0.12) : 0;
+-  root.style.setProperty('--presence', inTravel.toFixed(3));
+ 
+   // the room on stage
+   let key: string;
+@@ -133,25 +166,17 @@
+   }
+ 
+   // the bar takes the room under it
+-  const bh = bar.offsetHeight;
+   let bkey = key;
+-  if (faq.getBoundingClientRect().top <= bh) bkey = 'night';
++  if (faqTop <= bh) bkey = 'night';
+   else if (qr.top <= bh) bkey = 'paper';
+   if (bkey !== barKey) {
+     barKey = bkey;
+     paint(bar, bkey === 'night' ? ROOMS.night : bkey === 'paper' ? ROOMS.paper : bkey === 'wholesale' ? ROOMS.wholesale : ROOMS.chapters[S.chapter]);
+   }
+ 
+-  scrub();
++  scrub(tr, vh);
+ }
+ const schedule = () => { if (!raf) raf = requestAnimationFrame(measure); };
+-window.addEventListener('scroll', schedule, { passive: true });
+-window.addEventListener('resize', schedule);
+-window.addEventListener('pointermove', (e) => {
+-  S.px = (e.clientX / window.innerWidth) * 2 - 1;
+-  S.py = (e.clientY / window.innerHeight) * 2 - 1;
+-}, { passive: true });
+-roomy.addEventListener('change', () => { setMode(); roomKey = ''; schedule(); });
+ 
+ /* ---------- phones: the bottle turns on a canvas, 36 Blender frames per bottle ---------- */
+ const canvas = document.getElementById('scrub') as HTMLCanvasElement | null;
+@@ -167,16 +192,15 @@
+   asked[c] = true;
+   for (let n = 0; n < FRAMES; n++) {
+     const img = new Image();
+-    img.decoding = 'async';
+-    img.onload = () => { frames[c][n] = img; drawn = ''; schedule(); };
+     img.src = `${BASE}img/travel/${ids[c]}/${String(n).padStart(2, '0')}.webp`;
++    // a frame counts as arrived only once it is decoded, so drawing it never stalls a scroll frame
++    img.decode().then(() => { frames[c][n] = img; drawn = ''; schedule(); }, () => { /* missing frame: its neighbours stand in */ });
+   }
+ }
+ 
+-function scrub() {
+-  if (!canvas || !ctx || !root.classList.contains('scrub')) return;
+-  const tr = travel.getBoundingClientRect();
+-  if (tr.top > window.innerHeight * 2 || tr.bottom < 0) return;
++function scrub(tr: DOMRect, vh: number) {
++  if (!canvas || !ctx || !scrubbing) return;
++  if (tr.top > vh * 2 || tr.bottom < 0) return;
+   const c = S.chapter;
+   ask(c); ask(c + 1); ask(c - 1);
+   const t = S.cf - c;
+@@ -185,6 +209,8 @@
+   let img: HTMLImageElement | undefined;
+   for (let d = 0; d < FRAMES && !img; d++) img = frames[c][(want + d) % FRAMES] ?? frames[c][(want - d + FRAMES) % FRAMES];
+   if (!img) return;
++  // keep the next few frames decoded: the browser may have dropped them while another chapter was on screen
++  for (let d = 1; d <= 3; d++) { frames[c][(want + d) % FRAMES]?.decode().catch(() => {}); frames[c][(want - d + FRAMES) % FRAMES]?.decode().catch(() => {}); }
+   const id = `${c}:${img.src}`;
+   if (id === drawn) return;
+   drawn = id;
+@@ -197,11 +223,11 @@
+ }
+ 
+ /* ---------- marquees: always moving, the ticker faster while the page scrolls ---------- */
+-const marquees = [...document.querySelectorAll<HTMLElement>('.marquee')].map((el) => ({
+-  el, x: 0, seen: false, speed: Number(el.dataset.speed ?? 60), rush: Number(el.dataset.rush ?? 320)
++const marquees = (motionOk ? [...document.querySelectorAll<HTMLElement>('.marquee')] : []).map((el) => ({
++  el, x: 0, half: 0, seen: false, speed: Number(el.dataset.speed ?? 60), rush: Number(el.dataset.rush ?? 320)
+ }));
+-if (marquees.length && motionOk) {
+-  // each track holds its words twice or more, so it can wrap at half its width
++if (marquees.length) {
++  // each track holds its words several times over, so it can wrap at half its width
+   const io = new IntersectionObserver((entries) => {
+     for (const e of entries) { const m = marquees.find((q) => q.el === e.target); if (m) m.seen = e.isIntersecting; }
+   }, { rootMargin: '120px' });
+@@ -212,11 +238,10 @@
+     prev = now;
+     S.vel *= 0.94;
+     for (const m of marquees) {
+-      if (!m.seen) continue;
+-      const half = m.el.scrollWidth / 2;
++      if (!m.seen || !m.half) continue;
+       m.x -= Math.sign(m.speed) * (Math.abs(m.speed) + S.vel * m.rush) * dt;
+-      if (m.x <= -half) m.x += half;
+-      if (m.x > 0) m.x -= half;
++      if (m.x <= -m.half) m.x += m.half;
++      if (m.x > 0) m.x -= m.half;
+       m.el.style.transform = `translate3d(${m.x.toFixed(1)}px,0,0)`;
+     }
+     requestAnimationFrame(tick);
+@@ -252,4 +277,14 @@
+ const menu = document.querySelector<HTMLDetailsElement>('.bar-menu');
+ menu?.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) menu.open = false; });
+ 
++/* ---------- go ---------- */
++setMode();
++window.addEventListener('scroll', schedule, { passive: true });
++window.addEventListener('resize', () => { layout(); schedule(); });
++window.addEventListener('pointermove', (e) => {
++  S.px = (e.clientX / window.innerWidth) * 2 - 1;
++  S.py = (e.clientY / window.innerHeight) * 2 - 1;
++}, { passive: true });
++roomy.addEventListener('change', () => { setMode(); roomKey = ''; schedule(); });
++document.fonts?.ready.then(() => { layout(); schedule(); });
+ measure();
+--- a/src/scripts/stage-state.ts
++++ b/src/scripts/stage-state.ts
+@@ -4,6 +4,8 @@
+   hero: 0,
+   /** Position in the travel in chapters: 1.5 is halfway through the second bottle's chapter. */
+   cf: 0,
++  /** Where a chapter's text comes to rest, as a fraction of the screen height. The bottle keeps above it. */
++  hold: 0.68,
+   /** Chapter on stage. */
+   chapter: 0,
+   /** Wholesale, 0..1: the four bottles become the front rank and the rest drop in behind. */
+--- a/src/components/StageCanvas.tsx
++++ b/src/components/StageCanvas.tsx
+@@ -16,9 +16,8 @@
+ /** The bench top in the kitchen film runs from 69% to 87% down the frame; the bottle stands at 77%. */
+ const BENCH = (0.5 - 0.77) * VIEW_H;
+ const HERO_SCALE = 0.62;
+-/** Every bottle is this tall on stage in its own chapter, so each fills the room the same way. */
++/** Nominal height of a bottle in its chapter; the real one follows the room above the text (S.hold). */
+ const TRAVEL_H = VIEW_H * 0.47;
+-const TRAVEL_Y = VIEW_H * 0.115;
+ const REST_ANGLE = -0.38;
+ 
+ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+@@ -160,6 +159,13 @@
+ const PALLET_Z = 0.4;    // front rank (the four travelling bottles)
+ const RANKS = 6;         // ranks dropped in behind the front one
+ 
++/** The pallet fits the screen: smaller on narrower ones, and centred below the text when the screen is taller than wide. */
++function palletLayout(vw: number) {
++  const upright = vw < VIEW_H;
++  const k = upright ? Math.min(1, Math.max(0.4, (vw * 0.9) / 5.8)) : Math.min(1, Math.max(0.6, vw / 8.4));
++  return { upright, k, cx: upright ? 0 : vw * PALLET_X };
++}
++
+ /** A turn that sweeps through the pallet from the front rank to the back, every seven seconds. */
+ function sweepTurn(time: number, rank: number, col: number) {
+   const pos = ((time % 7) / 7) * (RANKS + 6) - 2;
+@@ -196,8 +202,13 @@
+     const b = smooth(clamp01(S.build * 1.5));
+     const afloat = smooth(clamp01((S.hero - 0.45) / 0.55)) * (1 - clamp01(S.build * 4));
+     idle.current += dt * 0.28 * afloat;
+-    const cx = vw * PALLET_X;
++    const pallet = palletLayout(vw);
++    const cx = pallet.cx;
+     const k = started.current ? 5.5 : 1000;
++    // the bottle's zone: from 15% of the screen down to just above where the text rests
++    const zoneBottom = S.hold - 0.06;
++    const travelH = Math.max(0.2, zoneBottom - 0.15) * VIEW_H;
++    const travelY = (0.5 - (0.15 + zoneBottom) / 2) * VIEW_H;
+     const last = products.length - 1;
+ 
+     parts.current.forEach((part, i) => {
+@@ -208,9 +219,9 @@
+       if (i === 0) t = Math.max(t, 0);
+       if (i === last) t = Math.min(t, 0);
+       const away = Math.sign(t) * smooth(clamp01((Math.abs(t) - 0.3) / 0.34));
+-      const travelScale = (TRAVEL_H / p.h) * (1 - 0.3 * Math.abs(away));
++      const travelScale = (travelH / p.h) * (1 - 0.3 * Math.abs(away));
+       const tx = -away * vw * 0.74;
+-      const ty = TRAVEL_Y - TRAVEL_H / 2 - Math.abs(away) * 0.35 + Math.sin(time * 0.9 + i) * 0.05 * afloat;
++      const ty = travelY - travelH / 2 - Math.abs(away) * 0.35 + Math.sin(time * 0.9 + i) * 0.05 * afloat;
+       const tAngle = REST_ANGLE + (S.cf - i) * 2.4 + idle.current + away * 2.2;
+ 
+       // the first screen: the 2000G stands on the bench under the lamp
+@@ -221,12 +232,12 @@
+       const mix = i === 0 ? h : 1;
+ 
+       // wholesale: the front rank of the pallet
+-      const px = cx + (i - last / 2) * PALLET_DX;
++      const px = cx + (i - last / 2) * PALLET_DX * pallet.k;
+ 
+       part.group.position.x = damp(part.group.position.x, lerp(lerp(hx, tx, mix), px, b), k, dt);
+       part.group.position.y = damp(part.group.position.y, lerp(lerp(hy, ty, mix), FLOOR + ripple(time, -1, i) + 0.055, b), k, dt);
+-      part.group.position.z = damp(part.group.position.z, lerp(0, PALLET_Z, b), k, dt);
+-      const s = damp(part.group.scale.x, lerp(lerp(hs, travelScale, mix), 0.92, b), k, dt);
++      part.group.position.z = damp(part.group.position.z, lerp(0, PALLET_Z * pallet.k, b), k, dt);
++      const s = damp(part.group.scale.x, lerp(lerp(hs, travelScale, mix), 0.92 * pallet.k, b), k, dt);
+       part.group.scale.setScalar(s);
+       part.group.rotation.z = damp(part.group.rotation.z, lerp(0, -0.1 - away * 0.25, mix) * (1 - b), k, dt);
+ 
+@@ -244,7 +255,7 @@
+       const set = props[i];
+       set.root.visible = part.present > 0.01;
+       if (set.root.visible) {
+-        set.root.scale.setScalar(1 / s);
++        set.root.scale.setScalar((travelH / TRAVEL_H) / s);
+         const rush = 1 + S.vel * 3;
+         for (const d of set.drifts) {
+           d.theta += dt * d.speed * rush;
+@@ -302,23 +313,23 @@
+     root.current.visible = S.build > 0.01;
+     if (!root.current.visible) return;
+     const vw = (VIEW_H * state.size.width) / state.size.height;
+-    const cx = vw * PALLET_X;
++    const { k, cx } = palletLayout(vw);
+     const time = state.clock.elapsedTime;
+     for (let col = 0; col < products.length; col++) {
+       for (let rank = 0; rank < RANKS; rank++) {
+         const i = col * RANKS + rank;
+         const t = clamp01((S.build * 1.9 - 0.3 - rank * 0.11 - col * 0.03) / 0.45);
+         const e = easeOut(t);
+-        const x = cx + (col - (products.length - 1) / 2) * PALLET_DX;
+-        const z = PALLET_Z - (rank + 1) * PALLET_DZ;
++        const x = cx + (col - (products.length - 1) / 2) * PALLET_DX * k;
++        const z = (PALLET_Z - (rank + 1) * PALLET_DZ) * k;
+         const c = clones[i];
+         c.position.set(x, FLOOR + (1 - e) * 6 + (ripple(time, rank, col) + 0.055) * e, z);
+         c.rotation.y = REST_ANGLE + (1 - e) * 2.4 + sweepTurn(time, rank, col);
+-        c.scale.setScalar(0.92 * Math.min(1, t * 5));
++        c.scale.setScalar(0.92 * k * Math.min(1, t * 5));
+ 
+         dummy.position.set(x, FLOOR + 0.004, z);
+         dummy.rotation.set(-Math.PI / 2, 0, 0);
+-        dummy.scale.setScalar(products[col].r * 5 * e);
++        dummy.scale.setScalar(products[col].r * 5 * e * k);
+         dummy.updateMatrix();
+         blobs.current.setMatrixAt(i, dummy.matrix);
+       }
+@@ -355,7 +366,7 @@
+       mesh.rotation.set(rand() * 6.28, rand() * 6.28, rand() * 6.28);
+       group.add(mesh);
+       return {
+-        mesh, x: (rand() - 0.5) * 12, z: -10 + rand() * 11.5, y: rand() * 9, size: 0.2 + rand() * 0.4,
++        mesh, u: rand(), z: -10 + rand() * 10.5, y: rand() * 9, size: 0.2 + rand() * 0.4,
+         rise: 0.18 + rand() * 0.42, sway: 0.3 + rand() * 0.6, phase: rand() * 6.28,
+         spin: new THREE.Vector3((rand() - 0.5) * 1.4, (rand() - 0.5) * 1.4, (rand() - 0.5) * 1.4)
+       };
+@@ -373,14 +384,20 @@
+     const time = state.clock.elapsedTime;
+     const vw = (VIEW_H * state.size.width) / state.size.height;
+     const rush = 1 + S.vel * 4;
++    // shapes keep to the pallet's side of the room, clear of the text column (or below it on an upright screen)
++    const { upright } = palletLayout(vw);
++    const x0 = upright ? -vw * 0.46 : vw * 0.02;
++    const x1 = upright ? vw * 0.46 : vw * 0.6;
++    const top = upright ? 3.6 : 9;
+     for (const bit of bits.list) {
+       bit.y = (bit.y + dt * bit.rise * rush) % 9;
+-      bit.mesh.position.set(vw * PALLET_X + bit.x + Math.sin(time * bit.sway + bit.phase) * 0.35, FLOOR - 0.6 + bit.y, bit.z);
++      bit.mesh.visible = bit.y < top;
++      bit.mesh.position.set(lerp(x0, x1, bit.u) + Math.sin(time * bit.sway + bit.phase) * 0.3, FLOOR - 0.6 + bit.y, bit.z);
+       bit.mesh.rotation.x += dt * bit.spin.x;
+       bit.mesh.rotation.y += dt * bit.spin.y;
+       bit.mesh.rotation.z += dt * bit.spin.z;
+       // shapes grow in near the floor and thin out near the top, so none pops
+-      bit.mesh.scale.setScalar(bit.size * show * smooth(clamp01(bit.y / 1.2)) * smooth(clamp01((9 - bit.y) / 1.5)));
++      bit.mesh.scale.setScalar(bit.size * show * smooth(clamp01(bit.y / 1.2)) * smooth(clamp01((top - bit.y) / 1.5)));
+     }
+   });
+ 
+@@ -442,7 +459,8 @@
+       damp(cam.position.y, lerp(0, 6.4, b) - S.py * 0.14 * h, k, dt),
+       damp(cam.position.z, lerp(CAM_Z, 12.4, b), k, dt)
+     );
+-    look.current.set(0, damp(look.current.y, lerp(0, -0.7, b), k, dt), damp(look.current.z, lerp(0, -3.4, b), k, dt));
++    const upright = state.size.width < state.size.height;
++    look.current.set(0, damp(look.current.y, lerp(0, upright ? 1.1 : -0.7, b), k, dt), damp(look.current.z, lerp(0, upright ? -1.6 : -3.4, b), k, dt));
+     cam.lookAt(look.current);
+ 
+     // The studio lights sweep across the bottles as the page moves; the kitchen lamp fades with the kitchen.
+@@ -454,8 +472,9 @@
+     const vw = (VIEW_H * state.size.width) / state.size.height;
+     pink.current.intensity = b * 78;
+     cyan.current.intensity = b * 84;
+-    pink.current.position.set(vw * PALLET_X - 3.2 + Math.sin(t * 0.6) * 1.6, 2.6, 2.2 + Math.cos(t * 0.6) * 1.4);
+-    cyan.current.position.set(vw * PALLET_X + 3.4 + Math.cos(t * 0.45) * 1.4, 1.6, -3.5 + Math.sin(t * 0.45) * 2.2);
++    const pl = palletLayout(vw);
++    pink.current.position.set(pl.cx - 3.2 * pl.k + Math.sin(t * 0.6) * 1.6, 2.6, 2.2 + Math.cos(t * 0.6) * 1.4);
++    cyan.current.position.set(pl.cx + 3.4 * pl.k + Math.cos(t * 0.45) * 1.4, 1.6, -3.5 + Math.sin(t * 0.45) * 2.2);
+   });
+   return (
+     <>
+--- a/src/pages/index.astro
++++ b/src/pages/index.astro
+@@ -60,7 +60,7 @@
+     </section>
+ 
+     <section class="travel" id="products" aria-label="Бутилки">
+-      <div class="travel-stage" aria-hidden="true"><canvas id="scrub" width="480" height="672"></canvas></div>
++      <div class="travel-stage" aria-hidden="true"><canvas id="scrub" width="600" height="840"></canvas></div>
+       {products.map((p, i) => (
+         <article class="chapter product" data-chapter={i} data-product={p.id}>
+           <span class="ghost" data-ghost={p.ghost} aria-hidden="true"></span>
+@@ -85,19 +85,19 @@
+         <img src={`${base}img/family.webp`} alt="Четирите бутилки една до друга, 3D визуализация" width="1400" height="788" loading="lazy" decoding="async" />
+       </figure>
+       <div class="wholesale-copy">
+-        <p class="tag rise" style="--d:.5"><span class="dot"></span>На едро</p>
++        <p class="tag rise" style="--d:.42"><span class="dot"></span>На едро</p>
+         <h2>
+-          <span class="line" style="--d:.55"><span>За заведения,</span></span>
+-          <span class="line" style="--d:.62"><span class="plate">които не спират.</span></span>
++          <span class="line" style="--d:.47"><span>За заведения,</span></span>
++          <span class="line" style="--d:.54"><span class="plate">които не спират.</span></span>
+         </h2>
+-        <p class="wholesale-text rise" style="--d:.68">Редовен график, една фактура и цена, която пада с обема.</p>
++        <p class="wholesale-text rise" style="--d:.6">Редовен график, една фактура и цена, която пада с обема.</p>
+         <ul class="terms">
+-          <li style="--d:.72;--chip:#FF2E93"><b><span data-count="5" data-d=".72">5</span>+</b><span>бутилки: безплатна доставка</span></li>
+-          <li style="--d:.77;--chip:#C6E820"><b><span data-count="30" data-d=".77">30</span>+</b><span>бутилки: индивидуална цена</span></li>
+-          <li style="--d:.82;--chip:#FF8A1F"><b>Фактура</b><span>плащане с банков превод</span></li>
+-          <li style="--d:.87;--chip:#18D6FF"><b>График</b><span>редовни доставки по договаряне</span></li>
++          <li style="--d:.64;--chip:#FF2E93"><b><span data-count="5">5</span>+</b><span>бутилки: безплатна доставка</span></li>
++          <li style="--d:.69;--chip:#C6E820"><b><span data-count="30">30</span>+</b><span>бутилки: индивидуална цена</span></li>
++          <li style="--d:.74;--chip:#FF8A1F"><b>Фактура</b><span>плащане с банков превод</span></li>
++          <li style="--d:.79;--chip:#18D6FF"><b>График</b><span>редовни доставки по договаряне</span></li>
+         </ul>
+-        <a class="btn rise" style="--d:.93" href="#quote">Поискай оферта</a>
++        <a class="btn rise" style="--d:.85" href="#quote">Поискай оферта</a>
+       </div>
+     </section>
+ 
+--- a/package.json
++++ b/package.json
+@@ -10,6 +10,8 @@
+     "build:preview": "PREVIEW_BASE=/raiskigaz-3d/ astro build",
+     "test:e2e": "playwright test --project=chromium",
+     "test:local": "PREVIEW_URL=http://127.0.0.1:4321/ playwright test --project=chromium",
++    "test:anim": "PREVIEW_URL=http://127.0.0.1:4322/ node tests/animation-audit.mjs",
++    "test:shots": "PREVIEW_URL=http://127.0.0.1:4322/ node tests/visual-shots.mjs",
+     "assets:labels": "python3 tools/make_labels.py",
+     "assets:models": "blender -b -P tools/build_cylinders.py -- glb",
+     "assets:renders": "blender -b -P tools/build_cylinders.py -- stills loop",
+--- a/public/nojs.css
++++ b/public/nojs.css
+@@ -1,6 +1,6 @@
+ /* Loaded only when JavaScript is off: the page falls back to stills, whatever the screen. */
+-html .hero{height:100svh!important}
+-html .hero-pin{position:relative!important;height:100%!important}
++html .hero{height:auto!important}
++html .hero-pin{position:relative!important;height:auto!important;min-height:100svh!important}
+ html .hero-bottle{display:block!important}
+ html .hero-film,html .hero-top,html .hero-bottom{opacity:1!important;scale:1!important;translate:none!important}
+ html .chapter{height:auto!important;padding:clamp(56px,10vw,96px) var(--pad)!important}

@@ -1,0 +1,276 @@
+import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const VIEWPORTS = [
+  { name: '320x568', width: 320, height: 568 },
+  { name: '360x640', width: 360, height: 640 },
+  { name: '360x800', width: 360, height: 800 },
+  { name: '375x812', width: 375, height: 812 },
+  { name: '384x832', width: 384, height: 832 },
+  { name: '390x844', width: 390, height: 844 },
+  { name: '393x873', width: 393, height: 873 },
+  { name: '412x915', width: 412, height: 915 },
+  { name: '414x896', width: 414, height: 896 },
+  { name: '430x932', width: 430, height: 932 },
+  { name: '768x1024', width: 768, height: 1024 },
+  { name: '820x1180', width: 820, height: 1180 },
+  { name: '1024x768', width: 1024, height: 768 },
+  { name: '1280x800', width: 1280, height: 800 },
+  { name: '1366x768', width: 1366, height: 768 },
+  { name: '1440x900', width: 1440, height: 900 },
+  { name: '1536x864', width: 1536, height: 864 },
+  { name: '1920x1080', width: 1920, height: 1080 },
+  { name: '2560x1440', width: 2560, height: 1440 },
+  { name: '3440x1440', width: 3440, height: 1440 },
+  { name: '3840x2160', width: 3840, height: 2160 }
+];
+
+const HOME = process.env.PREVIEW_URL || 'http://127.0.0.1:8062/raiskigaz-3d/';
+
+const LANDSCAPES = [
+  { name: '812x375', width: 812, height: 375 },
+  { name: '896x414', width: 896, height: 414 },
+  { name: '932x430', width: 932, height: 430 },
+  { name: '1180x820', width: 1180, height: 820 }
+];
+
+async function collectErrors(page: Page): Promise<string[]> {
+  const errors: string[] = [];
+  const isWebglNoise = (text: string) => /WebGL|WebGLRenderer|AllowWebgl2|Error creating WebGL context/i.test(text);
+  page.on('pageerror', (err) => {
+    if (!isWebglNoise(err.message)) errors.push(`pageerror: ${err.message}`);
+  });
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' && !isWebglNoise(msg.text())) errors.push(`console: ${msg.text()}`);
+  });
+  return errors;
+}
+
+async function assertPageHealthy(page: Page) {
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('#products')).toBeVisible();
+  await expect(page.locator('#wholesale')).toBeVisible();
+  await expect(page.locator('#quote')).toBeVisible();
+  await expect(page.locator('#faq')).toBeVisible();
+  await expect(page.locator('.product')).toHaveCount(4);
+  await expect(page.locator('a.sheet-phone[href^="tel:"]')).toBeVisible();
+
+  const state = await page.evaluate(() => {
+    const doc = document.documentElement;
+    const body = getComputedStyle(document.body);
+    const images = [...document.images].map((img) => ({
+      src: img.getAttribute('src') || '',
+      complete: img.complete,
+      width: img.naturalWidth
+    }));
+    const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
+    const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
+    const h1 = document.querySelectorAll('h1');
+    return {
+      scrollWidth: doc.scrollWidth,
+      clientWidth: doc.clientWidth,
+      bodyBg: body.backgroundColor,
+      bodyFont: body.fontFamily,
+      images,
+      duplicateIds,
+      h1Count: h1.length
+    };
+  });
+
+  expect(state.scrollWidth, 'horizontal overflow').toBeLessThanOrEqual(state.clientWidth + 1);
+  expect(state.bodyBg, 'CSS should be applied').not.toBe('rgba(0, 0, 0, 0)');
+  expect(state.bodyFont.toLowerCase()).toContain('onest');
+  expect(state.h1Count, 'exactly one H1').toBe(1);
+  expect(state.duplicateIds, 'duplicate IDs').toEqual([]);
+  expect(state.images.filter((image) => image.complete && image.width === 0).map((image) => image.src)).toEqual([]);
+}
+
+test.describe('viewport matrix', () => {
+  for (const vp of VIEWPORTS) {
+    test(`${vp.name} - layout, styles, images and content`, async ({ page }) => {
+      const errors = await collectErrors(page);
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      const response = await page.goto(HOME, { waitUntil: 'networkidle' });
+      expect(response?.status()).toBe(200);
+      await assertPageHealthy(page);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  for (const vp of LANDSCAPES) {
+    test(`${vp.name} landscape - reflow and content`, async ({ page }) => {
+      const errors = await collectErrors(page);
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      const response = await page.goto(HOME, { waitUntil: 'networkidle' });
+      expect(response?.status()).toBe(200);
+      await assertPageHealthy(page);
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
+test.describe('3D gating and progressive enhancement', () => {
+  test('desktop mounts canvas or poster fallback', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(HOME, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1200);
+    const canvasCount = await page.locator('.stage canvas').count();
+    if (canvasCount === 0) {
+      await expect(page.locator('.hero-bottle')).toBeVisible();
+    } else {
+      await expect(page.locator('.stage canvas')).toHaveCount(1);
+    }
+  });
+
+  test('mobile runs the same 3D stage, or the still where WebGL is missing', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(HOME, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1500);
+    const canvasCount = await page.locator('.stage canvas').count();
+    if (canvasCount === 0) {
+      await expect(page.locator('.hero-bottle')).toBeVisible();
+    } else {
+      await expect(page.locator('.stage canvas')).toHaveCount(1);
+      await expect(page.locator('html')).toHaveClass(/is-3d/);
+    }
+  });
+
+  test('reduced motion disables the canvas', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(HOME, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1500);
+    await expect(page.locator('.stage canvas')).toHaveCount(0);
+    await expect(page.locator('.hero-bottle')).toBeVisible();
+  });
+
+  test('JavaScript disabled keeps content, CSS and image fallback', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 390, height: 844 }
+    });
+    const page = await context.newPage();
+    const response = await page.goto(baseURL!, { waitUntil: 'load' });
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('.product')).toHaveCount(4);
+    await expect(page.locator('a.sheet-phone[href^="tel:"]')).toBeVisible();
+    await expect(page.locator('.stage canvas')).toHaveCount(0);
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(bg).not.toBe('rgba(0, 0, 0, 0)');
+    await context.close();
+  });
+});
+
+test.describe('media and accessibility settings', () => {
+  const settings = [
+    { name: 'forced-colors', emulate: { forcedColors: 'active' as const } },
+    { name: 'more-contrast', emulate: { contrast: 'more' as const } },
+    { name: 'light-color-scheme', emulate: { colorScheme: 'light' as const } },
+    { name: 'dark-color-scheme', emulate: { colorScheme: 'dark' as const } }
+  ];
+
+  for (const setting of settings) {
+    test(`${setting.name} keeps layout and content`, async ({ page }) => {
+      await page.emulateMedia(setting.emulate);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(HOME, { waitUntil: 'networkidle' });
+      await assertPageHealthy(page);
+    });
+  }
+
+  test('touch/mobile context keeps layout', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      deviceScaleFactor: 3,
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'
+    });
+    const page = await context.newPage();
+    await page.goto(baseURL!, { waitUntil: 'networkidle' });
+    await assertPageHealthy(page);
+    await context.close();
+  });
+
+  test('bg-BG locale keeps layout', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'bg-BG' });
+    const page = await context.newPage();
+    await page.goto(baseURL!, { waitUntil: 'networkidle' });
+    await assertPageHealthy(page);
+    await context.close();
+  });
+
+  test('axe WCAG AA desktop', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(HOME, { waitUntil: 'networkidle' });
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+  });
+
+  test('axe WCAG AA mobile', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(HOME, { waitUntil: 'networkidle' });
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+  });
+
+  test('keyboard reaches skip link and focus is visible', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(HOME, { waitUntil: 'networkidle' });
+    await page.keyboard.press('Tab');
+    const first = await page.evaluate(() => ({
+      tag: document.activeElement?.tagName,
+      cls: (document.activeElement as HTMLElement)?.className,
+      outline: getComputedStyle(document.activeElement as Element).outlineStyle
+    }));
+    expect(first.tag).toBe('A');
+    expect(first.cls).toContain('skip');
+    expect(first.outline).not.toBe('none');
+  });
+
+  test('tap targets are at least 24px', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(HOME, { waitUntil: 'networkidle' });
+    const small = await page.evaluate(() => [...document.querySelectorAll('a, button')]
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return style.display !== 'none' && style.visibility !== 'hidden' && r.width > 0 && r.height > 0 && (r.width < 24 || r.height < 24);
+      })
+      .map((el) => ({ text: (el.textContent || '').trim().slice(0, 30), rect: el.getBoundingClientRect().toJSON() })));
+    expect(small, JSON.stringify(small, null, 2)).toEqual([]);
+  });
+});
+
+test.describe('content: company-only supplier', () => {
+  test('states B2B-only above the fold and carries no retail or recreational copy', async ({ page }) => {
+    await page.goto(HOME, { waitUntil: 'networkidle' });
+    const text = (await page.locator('body').innerText()).toLowerCase();
+    for (const word of ['балони', 'балона', 'party', 'ейфория', 'на дребно', '24/7', '20 минути', '/ брой', 'revolut']) {
+      expect(text, `forbidden: ${word}`).not.toContain(word);
+    }
+    expect(text).toContain('e942');
+    await expect(page.locator('.compliance')).toContainText('Не продаваме на физически лица');
+    await expect(page.locator('.compliance')).toContainText('Не за директно вдишване');
+    await expect(page.locator('.price')).toHaveCount(0);
+  });
+});
+
+test.describe('visual artifacts', () => {
+  for (const vp of VIEWPORTS.filter((v) => ['320x568', '375x812', '768x1024', '1440x900', '1920x1080'].includes(v.name))) {
+    test(`screenshot ${vp.name}`, async ({ page }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto(HOME, { waitUntil: 'networkidle' });
+      const dir = path.join(process.cwd(), 'tests', 'artifacts');
+      fs.mkdirSync(dir, { recursive: true });
+      await page.screenshot({ path: path.join(dir, `${vp.name}.png`), fullPage: true });
+    });
+  }
+});

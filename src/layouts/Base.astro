@@ -1,0 +1,82 @@
+---
+import '@fontsource/onest/cyrillic-400.css';
+import '@fontsource/onest/cyrillic-700.css';
+import '@fontsource/onest/latin-400.css';
+import '@fontsource/onest/latin-700.css';
+import '../styles/global.css';
+// the heading's font is asked for with the page, so the first screen does not wait for the stylesheet to find it
+import headingFont from '@fontsource/onest/files/onest-cyrillic-700-normal.woff2?url';
+
+import { site } from '../config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+}
+const base = import.meta.env.BASE_URL;
+const {
+  title = 'Райски газ София | Food-grade N2O (E942) за заведения и сладкарници',
+  description = 'Доставчик на food-grade N2O (E942) в бутилки за професионални сифони и диспенсъри. Работим само с фирми: оферта, договор и фактура. София и сезонни обекти.',
+  canonical = Astro.url.href
+} = Astro.props;
+const phone = site.phoneHref.replace('tel:', '');
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${site.url}#org`,
+      name: site.brand,
+      url: site.url,
+      telephone: phone,
+      logo: `${site.url}favicon.svg`,
+      sameAs: []
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${site.url}#site`,
+      url: site.url,
+      name: site.brand,
+      inLanguage: 'bg',
+      publisher: { '@id': `${site.url}#org` }
+    },
+    {
+      '@type': 'WholesaleStore',
+      '@id': `${site.url}#local`,
+      name: site.brand,
+      description: 'Food-grade N2O (E942) за професионални кухни. Продажба само на фирми и регистрирани обекти.',
+      url: site.url,
+      telephone: phone,
+      image: `${site.url}img/family.jpg`,
+      address: { '@type': 'PostalAddress', addressLocality: 'София', addressCountry: 'BG' },
+      areaServed: { '@type': 'City', name: 'София' }
+    }
+  ]
+};
+---
+<!doctype html>
+<html lang="bg">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="bg_BG" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${site.url}img/family.jpg`} />
+    <meta name="theme-color" content="#0B0B0D" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preload" as="font" type="font/woff2" href={headingFont} crossorigin />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Към съдържанието</a>
+    <slot />
+  </body>
+</html>
