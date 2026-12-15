@@ -5,7 +5,7 @@
 // cookie is set, the site loads normally after that. Production hostnames pass
 // straight through. No Zero Trust, no billing, no per-request latency.
 
-const KEY = "c1f3269dade639fa58844b5c9ae09caf";
+const KEY = "a2822b63126a";
 const PROD_HOSTS = new Set([
   "raiskigaz-3d.pages.dev",
   "raiskigazsofia.com",
@@ -35,11 +35,15 @@ export default {
     if (PROD_HOSTS.has(url.hostname)) return env.ASSETS.fetch(request);
 
     if (url.searchParams.get("k") === KEY) {
-      return new Response(gatePage(true), {
+      // straight to the site with the cookie set: one hop, no page to misread
+      const to = new URL(url);
+      to.searchParams.delete("k");
+      return new Response(null, {
+        status: 302,
         headers: {
-          "content-type": "text/html; charset=utf-8",
+          location: to.pathname + to.search + to.hash,
           "set-cookie": `${COOKIE}=1; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`,
-          "x-robots-tag": "noindex",
+          "cache-control": "no-store",
         },
       });
     }
