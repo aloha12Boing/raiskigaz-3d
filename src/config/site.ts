@@ -73,7 +73,7 @@ export const products: Product[] = [
   {
     id: 'ew2000', name: 'Exotic Whip 2000G', net: '2000 g', volume: '3,3 L', ghost: '2000',
     claim: ['Най-голямата.', '2000 грама.'],
-    text: 'Съд 3,3 L с дръжка за носене. За големи обороти и купони, дето не свършват.',
+    text: 'Съд 3,3 L с дръжка за носене. За големи обороти и купони, които не свършват.',
     img: 'ew2000.webp', imgW: 700, imgH: 980, r: 0.6, h: 3.46,
     room: { room: MARIGOLD, fg: INK, muted: '#5A4708', glow: '#12A65A', plateBg: INK, plateFg: MARIGOLD, btnBg: INK, btnFg: PAPER, dark: false },
     props: { kind: 'leaves', colors: ['#12A65A', '#187A46', '#1C3AA0', '#EC961C', '#D0345A', '#129696'] }

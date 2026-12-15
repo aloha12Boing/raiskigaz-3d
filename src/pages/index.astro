@@ -12,7 +12,7 @@ const links = [
   { href: '#quote', label: 'Звънни' },
   { href: '#faq', label: 'Питания' }
 ];
-const ticker = ['Газ, дето те вдига', 'Food-grade N2O · E942', 'София и нататък', 'Без измами', 'Кеш или превод', 'Пращаме до вратата'];
+const ticker = ['Газ, който те вдига', 'Food-grade N2O · E942', 'София и нататък', 'Без измами', 'Кеш или превод', 'Пращаме до вратата'];
 // Everything the scroll script needs to colour the rooms, in one attribute.
 // first screen: marker doodles (three shaken copies each, so the lines can boil) and the words on the tape
 const doodleSets = [DOODLES_L, DOODLES_R].map((set) => set.map((d) => ({ d, copies: shaken(d) })));
@@ -141,7 +141,7 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
             <p class="tag"><span class="dot"></span>{p.name}</p>
             <h2>{p.claim[0]} <span class="plate">{p.claim[1]}</span></h2>
             <p class="chapter-text">{p.text}</p>
-            <p class="spec">Нето {p.net}{p.volume ? ` / съд ${p.volume}` : ''} / E942 / цена по оферта</p>
+            <p class="spec">Нето {p.net}{p.volume ? ` / съд ${p.volume}` : ''} / E942 / цена по телефона</p>
             <div class="chapter-cta">
               <a class="btn" href={site.phoneHref} aria-label={`Обади се за ${p.name}`}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z" /></svg>
@@ -171,12 +171,12 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
       <div class="wholesale-copy">
         <p class="tag rise" style="--d:.42"><span class="dot"></span>Количество</p>
         <h2>
-          <span class="line" style="--d:.47"><span>Взимаш повече,</span></span>
+          <span class="line" style="--d:.47"><span>Взимаш повече —</span></span>
           <span class="line" style="--d:.54"><span class="plate">плащаш по-малко.</span></span>
         </h2>
         <p class="wholesale-text rise" style="--d:.6">Кажи колко искаш. Цената идва веднага, без дребни букви.</p>
         <ul class="terms">
-          <li style="--d:.64;--chip:#FF2E93"><b><span data-count="5">5</span>+</b><span>бутилки: доставката е от нас</span></li>
+          <li style="--d:.64;--chip:#FF2E93"><b><span data-count="5">5</span>+</b><span>бутилки: доставката е безплатна</span></li>
           <li style="--d:.69;--chip:#C6E820"><b><span data-count="30">30</span>+</b><span>бутилки: цената пада още</span></li>
           <li style="--d:.74;--chip:#FF8A1F"><b>Плащане</b><span>кеш на вратата или по банка</span></li>
           <li style="--d:.79;--chip:#18D6FF"><b>График</b><span>както ти е удобно</span></li>
@@ -224,11 +224,11 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
           <h2>Преди да звъннеш, <span class="plate">виж тук.</span></h2>
         </div>
         <div class="faq-list">
-          <details><summary>Кой може да поръча?</summary><p>Всеки. Кухни, барове, сладкарници — и ти вкъщи. Няма нужда от фирма, ЕИК или договор.</p></details>
-          <details><summary>Какво е N2O (E942)?</summary><p>Диазотен оксид с хранително качество, добавка E942. Газът, дето вдига сметаната за секунди — в сифон или диспенсър.</p></details>
+          <details><summary>Кой може да поръча?</summary><p>Всеки. За вкъщи, за купона, за заведението. Без фирма, ЕИК и договор.</p></details>
+          <details><summary>Какво е N2O (E942)?</summary><p>Диазотен оксид с хранително качество, добавката E942. Газът, който вдига сметаната за секунди — в сифон или диспенсър.</p></details>
           <details><summary>Какво ми трябва, за да поръчам?</summary><p>Телефон и адрес. Кажи колко бутилки искаш и кога — другото го уреждаме по телефона.</p></details>
-          <details><summary>Как се плаща?</summary><p>Кеш на вратата или по банка. Цената зависи от количеството и я чуваш веднага, като звъннеш.</p></details>
-          <details><summary>Докъде карате?</summary><p>Из София — навсякъде. Банско, Слънчев бряг и Созопол — с уговорка предварително.</p></details>
+          <details><summary>Как се плаща?</summary><p>Кеш на вратата или по банка. Цената зависи от количеството — като звъннеш, я чуваш веднага.</p></details>
+          <details><summary>Докъде карате?</summary><p>В София — навсякъде. Банско — с уговорка.</p></details>
           <details><summary>Как се пази бутилката?</summary><p>Изправена, на хладно и далеч от слънце и котлони. Отваря се само със сифон или диспенсър за нея — иначе газът си отива.</p></details>
         </div>
       </div>
@@ -250,9 +250,9 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
         </div>
         <div class="footer-col">
           <h2>Къде караме</h2>
-          <p>Из София, всеки ден</p>
-          <p>Банско, Слънчев бряг, Созопол — с уговорка</p>
-          <p>До вратата, на ръка</p>
+          <p>В София, всеки ден</p>
+          <p>Банско — с уговорка</p>
+          <p>До вратата, лично</p>
         </div>
         <div class="footer-col">
           <h2>Безопасност</h2>
