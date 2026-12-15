@@ -27,6 +27,14 @@ const VIEWPORTS = [
   { name: '3840x2160', width: 3840, height: 2160 }
 ];
 
+// entrance animations start at scale 2, so a measurement taken on domcontentloaded reads
+// pills twice their size. Wait for the animations to finish before measuring layout.
+const settle = async (page: Page) => {
+  // the sticker slap lands at 1.05s + 0.42s; getAnimations() is no good here because the
+  // marquee and the glow loop forever
+  await page.waitForTimeout(1600);
+};
+
 const HOME = process.env.PREVIEW_URL || 'http://127.0.0.1:8062/raiskigaz-3d/';
 
 const LANDSCAPES = [
@@ -405,6 +413,73 @@ test.describe('price ladder', () => {
       expect(o['@type']).toBe('AggregateOffer');
       expect(o.lowPrice).toBeLessThanOrEqual(o.highPrice);
       expect(o.priceSpecification.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+test.describe('nothing runs off the edge', () => {
+  const widths = [320, 360, 375, 414, 430, 480, 620, 699, 700, 768, 1024, 1440, 1920, 3840];
+
+  test('hero copy stays inside the viewport at every width', async ({ page }) => {
+    test.setTimeout(180_000);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+      await settle(page);
+      const spill = await page.evaluate((vw) => {
+        const sel = ['.h1-big', 'h1 .plate', '.hero-line', '.hero-cta', '.facts', '.compliance', '.tag'];
+        const bad: string[] = [];
+        for (const s of sel) {
+          const el = document.querySelector(s);
+          if (!el) { bad.push(`${s} missing`); continue; }
+          const r = el.getBoundingClientRect();
+          if (r.right > vw + 1) bad.push(`${s} overflows right by ${Math.round(r.right - vw)}px`);
+          if (r.left < -1) bad.push(`${s} overflows left by ${Math.round(-r.left)}px`);
+        }
+        return bad;
+      }, width);
+      expect(spill, `at ${width}px: ${spill.join('; ')}`).toEqual([]);
+      const docOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+      expect(docOverflow, `document overflow at ${width}px`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('the CTA and facts stay on the first screen, compliance just below it', async ({ page }) => {
+    // the hero is deliberately 190% of the viewport for the pin animation, so the legal
+    // line sits inside the hero but under the fold; the offer must not
+    for (const width of [320, 360, 375, 414, 430]) {
+      await page.setViewportSize({ width, height: 780 });
+      await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+      await settle(page);
+      const m = await page.evaluate(() => {
+        const b = (s: string) => Math.round(document.querySelector(s)!.getBoundingClientRect().bottom);
+        return { facts: b('.facts'), compliance: b('.compliance') };
+      });
+      expect(m.facts, `facts below the fold at ${width}px`).toBeLessThanOrEqual(780);
+      expect(m.compliance, `compliance not even in the hero's first screen at ${width}px`).toBeLessThanOrEqual(936);
+    }
+  });
+
+  test('no copy block is wider than the viewport anywhere on the page', async ({ page }) => {
+    test.setTimeout(120_000);
+    for (const width of [320, 375, 430, 768]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+      await settle(page);
+      const wide = await page.evaluate((vw) => {
+        const out: string[] = [];
+        for (const el of document.querySelectorAll('p, li, dt, dd, h1, h2, h3, summary, .tariff, .terms')) {
+          const r = el.getBoundingClientRect();
+          if (!r.width) continue;
+          if (r.right > vw + 1 || r.left < -1) {
+            out.push(`${el.tagName}.${(el.className || '').toString().split(' ')[0]} right=${Math.round(r.right)}`);
+          }
+        }
+        return out.slice(0, 8);
+      }, width);
+      expect(wide, `at ${width}px`).toEqual([]);
     }
   });
 });

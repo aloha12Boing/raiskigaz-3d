@@ -294,7 +294,7 @@ html.has-spun .hero-hint{opacity:0;scale:.7}
   .roomy,.tape-b,.tape-c{display:none}
   .doodles svg{stroke-width:9}
   .bill:nth-child(odd){display:none}
-  .facts{gap:8px 7px;margin-top:14px;font-size:.6rem;letter-spacing:.03em}
+  .facts{gap:7px;margin-top:14px;font-size:.6rem;letter-spacing:.03em;justify-content:center;padding:0 10px}
   .facts li{border-width:2px;padding:.45em .6em .4em}
   .compliance{margin-top:10px}
 }
@@ -574,3 +574,22 @@ html.is-3d.pin-wholesale .wholesale-copy{position:sticky;top:0;height:calc(var(-
 .tariff li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed color-mix(in srgb,var(--fg) 18%,transparent);font-size:.84rem}
 .tariff li b{font-family:var(--mono);font-weight:600;font-size:.76rem;color:var(--muted)}
 .tariff-note{margin:8px 0 0;font-size:.74rem;color:var(--muted);max-width:26rem}
+
+/* ---------- hero on phones: wrap, never run off the edge ---------- */
+/* desktop keeps the nowrap masks for the typed look; on a phone the headline and the
+   plate wrap inside the margin instead of pushing the page wide */
+@media (max-width:899px){
+  .mask{width:auto}
+  .h1-big,h1 .plate{white-space:normal;max-width:100%;overflow-wrap:break-word}
+  h1 .plate{line-height:1.2;width:fit-content}
+}
+/* under 420 px the nowrap type is too wide even wrapped: step the sizes down so the
+   headline stays three lines and the plate keeps hugging its text like a sticker */
+@media (max-width:480px){
+  .facts{justify-content:center;gap:6px;padding:0 6px}
+  .facts li{border-width:2px;padding:.4em .5em .36em}
+}
+@media (max-width:420px){
+  .h1-big{font-size:min(13vw,calc(var(--sv) * 8))}
+  h1 .plate{font-size:min(4.5vw,calc(var(--sv) * 3.2));padding:.22em .6em .26em .55em}
+}
