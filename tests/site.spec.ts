@@ -319,6 +319,96 @@ test.describe('header call button', () => {
   }
 });
 
+test.describe('price ladder', () => {
+  const widths = [320, 375, 414, 620, 768, 1024, 1440, 1920];
+
+  test('readable on its own panel at every width, no overflow', async ({ page }) => {
+    test.setTimeout(120_000);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+      const panel = page.locator('details.tariff').first();
+      await expect(panel).toHaveCount(1);
+      const summary = panel.locator('summary');
+      await expect(summary).toBeVisible();
+      const tap = await summary.boundingBox();
+      expect(tap!.height, `summary tap target at ${width}px`).toBeGreaterThanOrEqual(36);
+
+      const contrast = await panel.evaluate((el) => {
+        const lum = (c: string) => {
+          const [r, g, b] = (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number)
+            .map((v) => v / 255)
+            .map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const bg = lum(getComputedStyle(el).backgroundColor);
+        const fg = lum(getComputedStyle(el).color);
+        return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05);
+      });
+      expect(contrast, `panel contrast at ${width}px`).toBeGreaterThanOrEqual(7);
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+      expect(overflow, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('opens by keyboard, rows match the data, prices carry their quantity', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+    const panel = page.locator('details.tariff').first();
+    // the page makes a fading chapter inert; centre it and wait until it is live
+    await page.locator('article.chapter').first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect
+      .poll(() => panel.evaluate((el) => !el.closest('.chapter-copy')!.hasAttribute('inert')), { timeout: 8000 })
+      .toBe(true);
+    await panel.locator('summary').focus();
+    await page.keyboard.press('Space');
+    await expect(panel).toHaveAttribute('open', '');
+    const rows = panel.locator('li');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.first()).toContainText('1 бр');
+    await expect(rows.first()).toContainText('70 €');
+    await expect(panel).toContainText('Банско — с уговорка');
+    await expect(panel.getByText('€/бр').first()).toBeVisible();
+  });
+
+  test('survives reduced motion and disabled JavaScript', async ({ page, browser }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('details.tariff').first()).toHaveCount(1);
+
+    const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const plain = await ctx.newPage();
+    await plain.goto(HOME, { waitUntil: 'load' });
+    await expect(plain.locator('details.tariff').first()).toBeVisible();
+    await expect(plain.locator('details.tariff li').first()).toContainText('70 €');
+    await ctx.close();
+  });
+
+  test('aggregate offer schema carries the real range', async ({ page }) => {
+    await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+    const offers = await page.evaluate(() => {
+      const nodes = [...document.querySelectorAll('script[type="application/ld+json"]')];
+      const parsed = nodes.flatMap((n) => {
+        try { return [JSON.parse(n.textContent || '{}')]; } catch { return []; }
+      });
+      const list = parsed.flatMap((p: any) => p['@graph'] ?? [p]).find((n: any) => n['@type'] === 'ItemList');
+      return (list?.itemListElement ?? []).map((i: any) => i.item?.offers);
+    });
+    expect(offers.length).toBe(4);
+    const withPrices = offers.filter((o: any) => o && o.lowPrice);
+    expect(withPrices.length).toBe(3);
+    for (const o of withPrices) {
+      expect(o['@type']).toBe('AggregateOffer');
+      expect(o.lowPrice).toBeLessThanOrEqual(o.highPrice);
+      expect(o.priceSpecification.length).toBeGreaterThan(0);
+    }
+  });
+});
+
 test.describe('visual artifacts', () => {
   for (const vp of VIEWPORTS.filter((v) => ['320x568', '375x812', '768x1024', '1440x900', '1920x1080'].includes(v.name))) {
     test(`screenshot ${vp.name}`, async ({ page }) => {
