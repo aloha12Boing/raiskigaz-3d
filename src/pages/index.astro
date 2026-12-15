@@ -28,6 +28,59 @@ const cash = [
 ];
 const underline = shaken(UNDERLINE, 2);
 const tape = 'Food-grade N2O / E942 · За хората · Купон до сутринта · ';
+const faq = [
+  { q: "Кой може да поръча?", a: "Всеки. За вкъщи, за купона, за заведението. Без фирма, ЕИК и договор." },
+  { q: "Какво е N2O (E942)?", a: "Диазотен оксид с хранително качество, добавката E942. Газът, който вдига сметаната за секунди — в сифон или диспенсър." },
+  { q: "Какво ми трябва, за да поръчам?", a: "Телефон и адрес. Кажи колко бутилки искаш и кога — другото го уреждаме по телефона." },
+  { q: "Как се плаща?", a: "Кеш на вратата или по банка. Цената зависи от количеството — като звъннеш, я чуваш веднага." },
+  { q: "Докъде карате?", a: "В София — навсякъде. Банско — с уговорка." },
+  { q: "Как се пази бутилката?", a: "Изправена, на хладно и далеч от слънце и котлони. Отваря се само със сифон или диспенсър за нея — иначе газът си отива." },
+];
+const origin = Astro.site ?? new URL(site.url);
+const pageSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ItemList',
+      '@id': `${origin.href}#products`,
+      name: 'Бутилки диазотен оксид',
+      numberOfItems: products.length,
+      itemListElement: products.map((pr, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'Product',
+          name: pr.name,
+          sku: pr.id,
+          weight: pr.net,
+          image: new URL(`img/${pr.img}`, origin).href,
+          brand: { '@type': 'Brand', name: 'Exotic Whip' },
+          description: pr.text,
+          offers: {
+            '@type': 'Offer',
+            availability: 'https://schema.org/InStock',
+            priceCurrency: 'EUR',
+            url: new URL(`#products`, origin).href,
+            seller: { '@id': `${origin.href}#local` }
+          }
+        }
+      }))
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${origin.href}#faq`,
+      mainEntity: faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a }
+      }))
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Начало', item: origin.href }]
+    }
+  ]
+};
 const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesale: rooms.wholesale, paper: rooms.paper, chapters: products.map((p) => p.room) });
 ---
 <Base>
@@ -51,6 +104,8 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
       </nav>
     </details>
   </header>
+
+  <script type="application/ld+json" set:html={JSON.stringify(pageSchema)}></script>
 
   <main id="main" data-rooms={roomData} data-frames={TRAVEL_FRAMES} data-base={base}>
     <section class="hero" id="top">
@@ -224,12 +279,9 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
           <h2>Преди да звъннеш, <span class="plate">виж тук.</span></h2>
         </div>
         <div class="faq-list">
-          <details><summary>Кой може да поръча?</summary><p>Всеки. За вкъщи, за купона, за заведението. Без фирма, ЕИК и договор.</p></details>
-          <details><summary>Какво е N2O (E942)?</summary><p>Диазотен оксид с хранително качество, добавката E942. Газът, който вдига сметаната за секунди — в сифон или диспенсър.</p></details>
-          <details><summary>Какво ми трябва, за да поръчам?</summary><p>Телефон и адрес. Кажи колко бутилки искаш и кога — другото го уреждаме по телефона.</p></details>
-          <details><summary>Как се плаща?</summary><p>Кеш на вратата или по банка. Цената зависи от количеството — като звъннеш, я чуваш веднага.</p></details>
-          <details><summary>Докъде карате?</summary><p>В София — навсякъде. Банско — с уговорка.</p></details>
-          <details><summary>Как се пази бутилката?</summary><p>Изправена, на хладно и далеч от слънце и котлони. Отваря се само със сифон или диспенсър за нея — иначе газът си отива.</p></details>
+          {faq.map((f) => (
+            <details><summary>{f.q}</summary><p>{f.a}</p></details>
+          ))}
         </div>
       </div>
     </section>
@@ -273,6 +325,8 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
     import '../scripts/page.ts';
   </script>
   <script>
-    import '../stage/boot.ts';
+    // the 3D stage is the heaviest thing on the page: let the first paint happen first
+    const whenIdle = window.requestIdleCallback ?? ((cb) => setTimeout(cb, 1500));
+    whenIdle(() => import('../stage/boot.ts'));
   </script>
 </Base>
