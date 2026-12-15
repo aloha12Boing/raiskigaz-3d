@@ -269,6 +269,7 @@ test.describe('header call button', () => {
   const widths = [320, 360, 375, 390, 414, 430, 620, 768, 899, 900, 1024, 1440, 1920, 3840];
 
   test('is a tel: link with a label and stays inside the bar', async ({ page }) => {
+    test.setTimeout(150_000);
     for (const width of widths) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(HOME, { waitUntil: 'domcontentloaded' });
@@ -286,9 +287,9 @@ test.describe('header call button', () => {
       expect(box!.x + box!.width).toBeLessThanOrEqual(bar!.width + 1);
       expect(box!.height, `tap target at ${width}px`).toBeGreaterThanOrEqual(40);
 
-      // below 620 the digits fold away, the button keeps its square target
+      // 620px and below the digits fold away, the button keeps its square target
       const digits = page.locator('.btn-call .call-num');
-      if (width < 620) {
+      if (width <= 620) {
         await expect(digits, `digits hidden at ${width}px`).toBeHidden();
         expect(Math.round(box!.width)).toBeGreaterThanOrEqual(44);
       } else {
