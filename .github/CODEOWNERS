@@ -1,0 +1,8 @@
+# Pinned to humans, not teams, so it also works on a personal account.
+# Anything that can change what ships, or how CI behaves, needs a second look.
+
+/.github/                @aloha12Boing
+/.github/workflows/      @aloha12Boing
+/public/_headers         @aloha12Boing
+/astro.config.mjs        @aloha12Boing
+/package.json            @aloha12Boing
