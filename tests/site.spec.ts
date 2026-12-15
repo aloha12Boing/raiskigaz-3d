@@ -257,10 +257,65 @@ test.describe('content: company-only supplier', () => {
       expect(text, `forbidden: ${word}`).not.toContain(word);
     }
     expect(text).toContain('e942');
-    await expect(page.locator('.compliance')).toContainText('Не продаваме на физически лица');
+    await expect(page.locator('.compliance')).toContainText('Газът е за хората');
     await expect(page.locator('.compliance')).toContainText('Не за директно вдишване');
     await expect(page.locator('.price')).toHaveCount(0);
   });
+});
+
+test.describe('header call button', () => {
+  // The number is the CTA now: it must exist, stay inside the bar and never
+  // push the page sideways, at every width the matrix covers.
+  const widths = [320, 360, 375, 390, 414, 430, 620, 768, 899, 900, 1024, 1440, 1920, 3840];
+
+  test('is a tel: link with a label and stays inside the bar', async ({ page }) => {
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+
+      const call = page.locator('.bar .btn-call');
+      await expect(call, `call button at ${width}px`).toBeVisible();
+      await expect(call).toHaveAttribute('href', /^tel:\+?\d+$/);
+      await expect(call).toHaveAttribute('aria-label', /Обади се/);
+
+      const box = await call.boundingBox();
+      const bar = await page.locator('.bar').boundingBox();
+      expect(box, `box at ${width}px`).not.toBeNull();
+      expect(bar).not.toBeNull();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(bar!.width + 1);
+      expect(box!.height, `tap target at ${width}px`).toBeGreaterThanOrEqual(40);
+
+      // below 620 the digits fold away, the button keeps its square target
+      const digits = page.locator('.btn-call .call-num');
+      if (width < 620) {
+        await expect(digits, `digits hidden at ${width}px`).toBeHidden();
+        expect(Math.round(box!.width)).toBeGreaterThanOrEqual(44);
+      } else {
+        await expect(digits, `digits shown at ${width}px`).toBeVisible();
+        await expect(digits).toHaveText(/0\d{2}\s?\d{3}\s?\d{3}/);
+      }
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+      expect(overflow, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  for (const vp of LANDSCAPES) {
+    test(`${vp.name} landscape - call button reachable`, async ({ page }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+      const call = page.locator('.bar .btn-call');
+      await expect(call).toBeVisible();
+      await call.scrollIntoViewIfNeeded();
+      const box = await call.boundingBox();
+      const bar = await page.locator('.bar').boundingBox();
+      expect(box && bar).toBeTruthy();
+      expect(box!.x + box!.width).toBeLessThanOrEqual(bar!.width + 1);
+    });
+  }
 });
 
 test.describe('visual artifacts', () => {

@@ -8,11 +8,11 @@ const hero = products[0];
 const hero2 = products[1];
 const links = [
   { href: '#products', label: 'Бутилки' },
-  { href: '#wholesale', label: 'На едро' },
-  { href: '#quote', label: 'Оферта' },
-  { href: '#faq', label: 'Въпроси' }
+  { href: '#wholesale', label: 'Количество' },
+  { href: '#quote', label: 'Звънни' },
+  { href: '#faq', label: 'Питания' }
 ];
-const ticker = ['Само за фирми', 'Food-grade N₂O', 'E942', 'Договор и фактура', 'Доставка до обекта', 'София целогодишно'];
+const ticker = ['Газ, дето те вдига', 'Food-grade N2O · E942', 'София и нататък', 'Без измами', 'Кеш или превод', 'Пращаме до вратата'];
 // Everything the scroll script needs to colour the rooms, in one attribute.
 // first screen: marker doodles (three shaken copies each, so the lines can boil) and the words on the tape
 const doodleSets = [DOODLES_L, DOODLES_R].map((set) => set.map((d) => ({ d, copies: shaken(d) })));
@@ -39,7 +39,10 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
     <nav class="bar-links" aria-label="Основна навигация">
       {links.map((l) => <a href={l.href}>{l.label}</a>)}
     </nav>
-    <a class="btn btn-bar" href="#quote">Поискай оферта</a>
+    <a class="btn btn-bar btn-call" href={site.phoneHref} aria-label={`Обади се: ${site.phoneDisplay}`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z" /></svg>
+      <span class="call-num">{site.phoneDisplay}</span>
+    </a>
     <details class="bar-menu">
       <summary aria-label="Меню"><span class="burger" aria-hidden="true"></span></summary>
       <nav aria-label="Меню">
@@ -67,8 +70,8 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
         </div>
         <div class="hero-top">
           <p class="tag"><span class="dot"></span>Food-grade N2O / E942</p>
-          <h1><span class="h1-big"><span class="mask"><span>Диазотен</span></span> <span class="mask"><span class="h1-out">оксид</span></span><svg class="h1-under" viewBox="0 0 600 40" aria-hidden="true">{[0, 1, 2].map((v) => <g class={`boil b${v}`}><g class="d ink-lime" style="--i:2;--t:.45s">{underline[v].map((p) => <path pathLength="1" d={p} />)}</g></g>)}</svg></span> <span class="plate">за професионалната кухня.</span></h1>
-          <p class="hero-line">Бутилки от 640 до 2000 грама за сифони и диспенсъри. С договор и фактура.</p>
+          <h1><span class="h1-big"><span class="mask"><span>Газ, дето</span></span> <span class="mask"><span class="h1-out">те вдига</span></span><svg class="h1-under" viewBox="0 0 600 40" aria-hidden="true">{[0, 1, 2].map((v) => <g class={`boil b${v}`}><g class="d ink-lime" style="--i:2;--t:.45s">{underline[v].map((p) => <path pathLength="1" d={p} />)}</g></g>)}</svg></span> <span class="plate">диазотен оксид E942.</span></h1>
+          <p class="hero-line">Бутилки от 640 до 2000 грама. Звънни, кажи колко, докараме ги до вратата.</p>
         </div>
         {[0, 1].map((n) => (
           <div class={n === 0 ? 'hero-stage' : 'hero-stage hero-stage2'}>
@@ -114,11 +117,11 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
             )}
           </div>
           <ul class="facts">
-            <li>Само за фирми</li>
-            <li>Фактура и банков превод</li>
-            <li>София целогодишно</li>
+            <li>За теб и за купона</li>
+            <li>Кеш или превод</li>
+            <li>София, всеки ден</li>
           </ul>
-          <p class="compliance">Не продаваме на физически лица. За хранителни цели. Не за директно вдишване.</p>
+          <p class="compliance">Газът е за хората. Не за директно вдишване.</p>
         </div>
         <div class="hero-flood" aria-hidden="true"></div>
       </div>
@@ -166,19 +169,19 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
         <img src={`${base}img/family.webp`} alt="Четирите бутилки една до друга, 3D визуализация" width="1400" height="788" loading="lazy" decoding="async" />
       </figure>
       <div class="wholesale-copy">
-        <p class="tag rise" style="--d:.42"><span class="dot"></span>На едро</p>
+        <p class="tag rise" style="--d:.42"><span class="dot"></span>Количество</p>
         <h2>
-          <span class="line" style="--d:.47"><span>За заведения,</span></span>
-          <span class="line" style="--d:.54"><span class="plate">които не спират.</span></span>
+          <span class="line" style="--d:.47"><span>Взимаш повече,</span></span>
+          <span class="line" style="--d:.54"><span class="plate">плащаш по-малко.</span></span>
         </h2>
-        <p class="wholesale-text rise" style="--d:.6">Редовен график, една фактура и цена, която пада с обема.</p>
+        <p class="wholesale-text rise" style="--d:.6">Без дребни букви, без изненади. Кажи колко искаш — връщаме цена.</p>
         <ul class="terms">
-          <li style="--d:.64;--chip:#FF2E93"><b><span data-count="5">5</span>+</b><span>бутилки: безплатна доставка</span></li>
-          <li style="--d:.69;--chip:#C6E820"><b><span data-count="30">30</span>+</b><span>бутилки: индивидуална цена</span></li>
-          <li style="--d:.74;--chip:#FF8A1F"><b>Фактура</b><span>плащане с банков превод</span></li>
-          <li style="--d:.79;--chip:#18D6FF"><b>График</b><span>редовни доставки по договаряне</span></li>
+          <li style="--d:.64;--chip:#FF2E93"><b><span data-count="5">5</span>+</b><span>бутилки: доставката е от нас</span></li>
+          <li style="--d:.69;--chip:#C6E820"><b><span data-count="30">30</span>+</b><span>бутилки: цената пада още</span></li>
+          <li style="--d:.74;--chip:#FF8A1F"><b>Плащане</b><span>кеш на вратата или по банка</span></li>
+          <li style="--d:.79;--chip:#18D6FF"><b>График</b><span>както ти е удобно</span></li>
         </ul>
-        <a class="btn rise" style="--d:.85" href="#quote">Поискай оферта</a>
+        <a class="btn rise" style="--d:.85" href={site.phoneHref}>Звънни за цена</a>
       </div>
     </section>
 
@@ -191,12 +194,12 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
     <section class="quote" id="quote">
       <div class="sheet">
         <div class="sheet-head">
-          <p class="tag"><span class="dot"></span>Оферта</p>
-          <h2>Обадете се <span class="plate">от името на фирмата.</span></h2>
-          <p class="sheet-text">Връщаме цена и график според количествата.</p>
+          <p class="tag"><span class="dot"></span>Обаждане</p>
+          <h2>Звънни. <span class="plate">Кажи колко.</span></h2>
+          <p class="sheet-text">Кажи какво искаш и къде. Връщаме цена веднага.</p>
           <svg class="badge" viewBox="0 0 200 200" aria-hidden="true">
             <defs><path id="badge-ring" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
-            <text><textPath href="#badge-ring" textLength="486" lengthAdjust="spacing">САМО ЗА ФИРМИ / E942 / FOOD-GRADE / N2O /</textPath></text>
+            <text><textPath href="#badge-ring" textLength="486" lengthAdjust="spacing">ЗА ХОРАТА / E942 / FOOD-GRADE / N2O /</textPath></text>
             <circle cx="100" cy="100" r="34" />
           </svg>
         </div>
@@ -205,10 +208,10 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
             {[...site.phoneDisplay].map((ch, i) => <span class="digit" style={`--i:${i}`} aria-hidden="true">{ch === ' ' ? ' ' : ch}</span>)}
           </a>
           <dl class="sheet-list">
-            <div><dt>Фирма и ЕИК</dt><dd>за договора и фактурата</dd></div>
-            <div><dt>Вид и адрес на обекта</dt><dd>докъде доставяме</dd></div>
-            <div><dt>Количества</dt><dd>кои бутилки и по колко</dd></div>
-            <div><dt>Колко често</dt><dd>еднократно или по график</dd></div>
+            <div><dt>Какво</dt><dd>бутилки и грамаж</dd></div>
+            <div><dt>Къде</dt><dd>адрес или квартал</dd></div>
+            <div><dt>Колко</dt><dd>една или кашон</dd></div>
+            <div><dt>Кога</dt><dd>още днес или по график</dd></div>
           </dl>
         </div>
       </div>
@@ -217,16 +220,16 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
     <section class="faq" id="faq">
       <div class="wrap faq-grid">
         <div>
-          <p class="tag"><span class="dot"></span>Въпроси</p>
-          <h2>Преди да поискате <span class="plate">оферта.</span></h2>
+          <p class="tag"><span class="dot"></span>Питания</p>
+          <h2>Преди да звъннеш, <span class="plate">виж тук.</span></h2>
         </div>
         <div class="faq-list">
-          <details><summary>Кой може да поръчва?</summary><p>Фирми и регистрирани обекти, които работят с храна: сладкарници, ресторанти, кетъринг, хотели, барове с кухня. Не продаваме на физически лица.</p></details>
-          <details><summary>Какво е N2O (E942)?</summary><p>Диазотен оксид с хранително качество, разрешена добавка E942. В кухнята се ползва в сифони и диспенсъри за бита сметана, мусове и еспуми.</p></details>
-          <details><summary>Какво ви трябва за оферта?</summary><p>Име на фирмата, ЕИК, адрес на обекта и ориентировъчни количества. Ако искате редовни доставки, кажете и колко често.</p></details>
-          <details><summary>Как се плаща?</summary><p>По фактура, с банков превод. Цената е според обема и графика и я получавате в офертата.</p></details>
-          <details><summary>Докъде доставяте?</summary><p>До обекти в София през цялата година. За сезонни обекти в Банско, Слънчев бряг и Созопол уговаряме доставка по заявка.</p></details>
-          <details><summary>Как се съхраняват бутилките?</summary><p>Бутилките са съдове под налягане. Дръжте ги изправени, на хладно, далеч от топлина и пряко слънце, и ги ползвайте само със съответния регулатор и сифон.</p></details>
+          <details><summary>Кой може да поръча?</summary><p>Всеки. Кухни, барове, сладкарници — и ти вкъщи. Няма нужда от фирма, ЕИК или договор.</p></details>
+          <details><summary>Какво е N2O (E942)?</summary><p>Диазотен оксид с хранително качество, добавка E942. Газът, дето вдига сметаната за секунди — в сифон или диспенсър.</p></details>
+          <details><summary>Какво ми трябва, за да поръчам?</summary><p>Телефон и адрес. Кажи колко бутилки искаш и кога — другото го уреждаме по телефона.</p></details>
+          <details><summary>Как се плаща?</summary><p>Кеш на вратата или по банка. Цената зависи от количеството и я чуваш веднага, като звъннеш.</p></details>
+          <details><summary>Докъде карате?</summary><p>Из София — навсякъде. Банско, Слънчев бряг и Созопол — с уговорка предварително.</p></details>
+          <details><summary>Как се пази бутилката?</summary><p>Изправена, на хладно, далеч от слънце и котлони. Ползвай я само със сифон или диспенсър за нея.</p></details>
         </div>
       </div>
     </section>
@@ -241,24 +244,24 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
     <div class="wrap">
       <div class="footer-top">
         <div class="footer-call">
-          <p class="tag"><span class="dot"></span>За фирми и обекти</p>
+          <p class="tag"><span class="dot"></span>Контакт</p>
           <a class="footer-phone" href={site.phoneHref}>{site.phoneDisplay}</a>
-          <a class="quiet" href="#quote">Поискай оферта</a>
+          <a class="quiet" href={site.telegram} target="_blank" rel="noopener">Или пиши в Telegram</a>
         </div>
         <div class="footer-col">
-          <h2>Покритие</h2>
-          <p>София, целогодишно</p>
-          <p>Банско, Слънчев бряг и Созопол по заявка</p>
-          <p>Доставка до обекта, с фактура</p>
+          <h2>Къде караме</h2>
+          <p>Из София, всеки ден</p>
+          <p>Банско, Слънчев бряг, Созопол — с уговорка</p>
+          <p>До вратата, на ръка</p>
         </div>
         <div class="footer-col">
           <h2>Безопасност</h2>
-          <p>Съд под налягане. Да се използва само със съответен сифон или диспенсър. Да се съхранява далеч от деца, топлина и пряка слънчева светлина. Не пробивайте и не изгаряйте.</p>
+          <p>Съд под налягане. Само със сифон или диспенсър за него. На хладно, далеч от деца, котлони и слънце. Не пробивай, не хвърляй в огън.</p>
         </div>
       </div>
       <div class="footer-bottom">
         <span>© 2026 {site.brand}</span>
-        <span>Food-grade N2O (E942). Само за фирми. Не за директно вдишване.</span>
+        <span>Food-grade N2O (E942). За хората. Не за директно вдишване.</span>
         <a href="#main">Нагоре</a>
       </div>
     </div>
