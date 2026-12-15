@@ -257,7 +257,7 @@ test.describe('content: company-only supplier', () => {
       expect(text, `forbidden: ${word}`).not.toContain(word);
     }
     expect(text).toContain('e942');
-    await expect(page.locator('.compliance')).toContainText('Газът е за хората');
+    await expect(page.locator('.compliance')).toContainText('хранително-вкусовата промишленост');
     await expect(page.locator('.compliance')).toContainText('Не за директно вдишване');
     await expect(page.locator('.price')).toHaveCount(0);
   });
