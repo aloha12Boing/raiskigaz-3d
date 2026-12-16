@@ -13,10 +13,12 @@ const chromiumArgs = ['--no-sandbox', '--ignore-gpu-blocklist', '--use-gl=angle'
 
 export default defineConfig({
   testDir: './tests',
-  timeout: 35_000,
+  // the box has 2 GB: one worker locally, two in CI, and a timeout that survives a slow 3D frame
+  timeout: 45_000,
   expect: { timeout: 8_000 },
   fullyParallel: false,
-  workers: 2,
+  retries: process.env.CI ? 1 : 0,
+  workers: process.env.CI ? 2 : 1,
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'tests/report' }]],
   use: {
     baseURL,

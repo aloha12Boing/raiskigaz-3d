@@ -206,21 +206,44 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
             <h2>{p.claim[0]} <span class="plate">{p.claim[1]}</span></h2>
             <p class="chapter-text">{p.text}</p>
             <p class="spec">
-              Нето {p.net}{p.volume ? ` / съд ${p.volume}` : ''} / E942 (за храни) / партида /
+              Нето {p.net.replace(' g', ' грама')}{p.volume ? ` / съд ${p.volume}` : ''} / E942 (за храни) / партида: вж. етикета /
               {p.prices[0].eur ? ` от ${p.prices[0].eur} €` : ' по договаряне'}
             </p>
             <details class="tariff">
-              <summary>Цени по количество</summary>
-              <ul>
-                {p.prices.map((t, ti) => (
-                  <li>
-                    <b>{t.qty}{t.qty === p.prices[p.prices.length - 1].qty && !t.eur ? '+' : ''} бр</b>
-                    <span>{t.eur ? `${t.eur} €` : 'по договаряне'}{t.eur && t.qty > 1 && ti + 1 < p.prices.length && p.prices[ti + 1].eur
-                      ? ` · ${(t.eur / t.qty).toFixed(2).replace('.', ',')} €/бр` : ''}</span>
-                  </li>
-                ))}
-              </ul>
-              <p class="tariff-note">Цените са с включена доставка из София. Банско — с уговорка.</p>
+              <summary>
+                <span>Цени по количество</span>
+                <b class="tariff-hint" aria-hidden="true">{`${p.prices.length} нива`}</b>
+                <i aria-hidden="true"></i>
+              </summary>
+              <div class="tariff-body">
+                <div class="tariff-card">
+                <ul class="tariff-chips">
+                  {(() => {
+                    const units = p.prices.filter((t) => t.eur).map((t) => (t.eur as number) / t.qty);
+                    const best = units.length ? Math.min(...units) : 0;
+                    return p.prices.map((t, ti) => {
+                      const unit = t.eur ? (t.eur as number) / t.qty : null;
+                      const isBest = unit !== null && unit === best && p.prices.filter((x) => x.eur).length > 1;
+                      const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ','));
+                      return (
+                        <li class={!t.eur ? 'is-talk' : isBest ? 'is-best' : ''}>
+                          <b>{t.qty}{!t.eur && ti === p.prices.length - 1 ? '+' : ''}</b>
+                          <span>
+                            <strong>{t.eur ? `${t.eur} €` : 'договор'}</strong>
+                            {unit !== null && <em>{fmt(unit)} €/бр</em>}
+                            {isBest && <i class="best-flag">най-изгодно</i>}
+                          </span>
+                          <u aria-hidden="true"></u>
+                        </li>
+                      );
+                    });
+                  })()}
+                </ul>
+                <p class="tariff-note">
+                  Цените са с включено ДДС и доставка из София. Банско — с уговорка.
+                </p>
+                </div>
+              </div>
             </details>
             <div class="chapter-cta">
               <a class="btn" href={site.phoneHref} aria-label={`Обади се за ${p.name}`}>
@@ -339,9 +362,26 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
           <p>Не я пробивай. Не я хвърляй в огън.</p>
         </div>
       </div>
+      <nav class="footer-links" aria-label="Информация">
+        <a href="#main">Начало</a>
+        <a href="ceni/">Цени</a>
+        <a href="dostavka/">Доставка</a>
+        <a href="za-targovci/">За търговци</a>
+        <a href="za-nas/">За нас</a>
+        <a href="faq/">Питания</a>
+        <a href="kontakti/">Контакти</a>
+        <a href="usloviya/">Общи условия</a>
+        <a href="poveritelnost/">Поверителност</a>
+        <a href="pravno/">Правно</a>
+      </nav>
       <div class="footer-bottom">
-        <span>© 2026 {site.brand} · продавач: {site.brand}, София · <a href="pravno/">правно</a></span>
-        <span>Хранителна добавка E942. За хранително-вкусовата промишленост. Не е лекарство. 18+.</span>
+        <span class="footer-id">
+          © 2026 {site.brand}<br />
+          Търговец: {site.brand} · ЕИК {site.eik}<br />
+          {site.registeredAddress}<br />
+          <a href="kontakti/">Контакти</a>
+        </span>
+        <span class="footer-legal">Хранителна добавка E942, за хранително-вкусовата промишленост. Не е лекарство.<br /><b class="badge-18 nowrap">18+</b></span>
         <a href="#main">Нагоре</a>
       </div>
     </div>

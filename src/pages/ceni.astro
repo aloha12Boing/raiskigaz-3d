@@ -1,0 +1,85 @@
+---
+import Prose from '../layouts/Prose.astro';
+import { site, products } from '../config/site';
+const base = import.meta.env.BASE_URL;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Цени на бутилки E942',
+  itemListElement: products.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'Product',
+      name: `Бутилка ${p.net} E942`,
+      sku: `rz-${p.net.replace(/\D/g, '')}`,
+      brand: { '@type': 'Brand', name: site.brand },
+      offers: {
+        '@type': 'AggregateOffer',
+        priceCurrency: 'EUR',
+        lowPrice: Math.min(...p.prices.filter((t) => t.eur).map((t) => t.eur as number)),
+        highPrice: Math.max(...p.prices.filter((t) => t.eur).map((t) => t.eur as number)),
+        offerCount: p.prices.filter((t) => t.eur).length,
+        priceSpecification: p.prices.filter((t) => t.eur).map((t) => ({
+          '@type': 'UnitPriceSpecification',
+          price: t.eur,
+          priceCurrency: 'EUR',
+          valueAddedTaxIncluded: true,
+          eligibleQuantity: { '@type': 'QuantitativeValue', minValue: t.qty, maxValue: t.qty }
+        }))
+      }
+    }
+  }))
+};
+---
+<Prose
+  title={`Цени на бутилки E942 — ${site.brand}`}
+  description="Цени в евро с включено ДДС за бутилки 640, 670, 1400 и 2000 грама, по количество. Доставката в София е с включена цена."
+  eyebrow="Цени"
+  h1="Цени. Без дребни букви."
+  lede="Всичко е в евро и с включено ДДС. Колкото повече бутилки, толкова по-ниска цена на брой. Доставката в София е с включена цена."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(schema)} />
+
+  <table class="price-table">
+    <thead>
+      <tr><th>Бутилка</th><th>1 бр</th><th>2 бр</th><th>3 бр</th><th>4 бр</th><th>5 бр</th><th>6 бр</th></tr>
+    </thead>
+    <tbody>
+      {products.map((p) => (
+        <tr>
+          <td><b>{p.net}</b><br /><small>{p.name}</small></td>
+          {[1, 2, 3, 4, 5, 6].map((q) => {
+            const t = p.prices.find((x) => x.qty === q);
+            return <td data-q={`${q} бр`}>{!t ? '—' : t.eur ? `${t.eur} €` : 'по договаряне'}</td>;
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <p class="price-cta">
+    <a class="btn" href={site.phoneHref}>Звънни: {site.phoneDisplay}</a>
+    <a class="btn btn-ghost" href={site.telegram} target="_blank" rel="noopener">Пиши в Telegram</a>
+  </p>
+
+  <h2>Доставка</h2>
+  <p>
+    До адрес в София — с включена цена, без доплащане. За Банско и извън София се уговаря с
+    количеството. Виж <a href={`${base}dostavka/`}>зоните и часовете</a>.
+  </p>
+
+  <h2>Как се плаща</h2>
+  <p>В брой на вратата или по банка. За всяка доставка издаваме фактура или касов бон.</p>
+
+  <h2>Защо цените зависят от количеството</h2>
+  <p>
+    Една доставка носи разходи, които не растат с бройката. Затова при 4 и повече бутилки от
+    един вид цената се договаря — и слиза, вместо да стои.
+  </p>
+
+  <p class="callout">
+    Всички цени са за търговци и са с включено ДДС. Ако си частно лице — виж
+    <a href={`${base}za-targovci/`}>как се купува с ЕТ</a>.
+  </p>
+</Prose>

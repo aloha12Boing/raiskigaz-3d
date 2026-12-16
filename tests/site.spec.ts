@@ -342,7 +342,7 @@ test.describe('price ladder', () => {
       const tap = await summary.boundingBox();
       expect(tap!.height, `summary tap target at ${width}px`).toBeGreaterThanOrEqual(36);
 
-      const contrast = await panel.evaluate((el) => {
+      const contrast = await panel.locator('.tariff-chips li').first().evaluate((el) => {
         const lum = (c: string) => {
           const [r, g, b] = (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number)
             .map((v) => v / 255)
@@ -374,12 +374,13 @@ test.describe('price ladder', () => {
     await panel.locator('summary').focus();
     await page.keyboard.press('Space');
     await expect(panel).toHaveAttribute('open', '');
-    const rows = panel.locator('li');
+    const rows = panel.locator('.tariff-chips li');
     await expect(rows).toHaveCount(3);
-    await expect(rows.first()).toContainText('1 бр');
+    await expect(rows.first().locator('b')).toHaveText('1');
     await expect(rows.first()).toContainText('70 €');
+    await expect(rows.nth(1)).toContainText('65 €/бр');
+    await expect(rows.nth(1)).toContainText('най-изгодно');
     await expect(panel).toContainText('Банско — с уговорка');
-    await expect(panel.getByText('€/бр').first()).toBeVisible();
   });
 
   test('survives reduced motion and disabled JavaScript', async ({ page, browser }) => {
@@ -413,6 +414,37 @@ test.describe('price ladder', () => {
       expect(o['@type']).toBe('AggregateOffer');
       expect(o.lowPrice).toBeLessThanOrEqual(o.highPrice);
       expect(o.priceSpecification.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+const PAGES = ['kontakti', 'usloviya', 'poveritelnost', 'dostavka', 'ceni', 'za-nas', 'za-targovci', 'faq', 'pravno'];
+
+test.describe('trust pages', () => {
+  test('every page answers, has one h1 and the trading identity', async ({ page }) => {
+    test.setTimeout(120_000);
+    for (const slug of PAGES) {
+      const res = await page.goto(new URL(slug + '/', HOME).href, { waitUntil: 'domcontentloaded' });
+      expect(res!.status(), slug).toBe(200);
+      await expect(page.locator('h1'), slug).toHaveCount(1);
+      const body = await page.locator('body').innerText();
+      expect(body, `${slug} identity`).toContain('ЕИК');
+      expect(body, `${slug} phone`).toContain('088 419 6237');
+      expect(body, `${slug} legal`).toContain('Не е лекарство');
+    }
+  });
+
+  test('pages never overflow at phone, tablet and desktop', async ({ page }) => {
+    test.setTimeout(120_000);
+    for (const width of [320, 768, 1440]) {
+      for (const slug of PAGES) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(new URL(slug + '/', HOME).href, { waitUntil: 'domcontentloaded' });
+        const ov = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+        );
+        expect(ov, `${slug} at ${width}px`).toBeLessThanOrEqual(1);
+      }
     }
   });
 });
@@ -487,11 +519,22 @@ test.describe('nothing runs off the edge', () => {
 test.describe('visual artifacts', () => {
   for (const vp of VIEWPORTS.filter((v) => ['320x568', '375x812', '768x1024', '1440x900', '1920x1080'].includes(v.name))) {
     test(`screenshot ${vp.name}`, async ({ page }) => {
+      test.setTimeout(120_000);
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto(HOME, { waitUntil: 'networkidle' });
-      const dir = path.join(process.cwd(), 'tests', 'artifacts');
-      fs.mkdirSync(dir, { recursive: true });
-      await page.screenshot({ path: path.join(dir, `${vp.name}.png`), fullPage: true });
+      await page.waitForTimeout(1600);
+      const file = path.join(process.cwd(), 'tests', 'artifacts', `${vp.name}.png`);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      // a full-page shot at 1920 is enormous; on a 2 GB box the capture can fail once
+      for (let attempt = 1; ; attempt++) {
+        try {
+          await page.screenshot({ path: file, fullPage: true, animations: 'disabled', scale: 'css' });
+          break;
+        } catch (err) {
+          if (attempt >= 3) throw err;
+          await page.waitForTimeout(1500);
+        }
+      }
     });
   }
 });

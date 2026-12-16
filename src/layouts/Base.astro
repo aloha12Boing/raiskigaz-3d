@@ -103,6 +103,7 @@ const schema = {
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="preload" as="font" type="font/woff2" href={headingFont} crossorigin />
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#main">Към съдържанието</a>

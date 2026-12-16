@@ -7,7 +7,13 @@ export const site = {
   phoneDisplay: '088 419 6237',
   phoneHref: 'tel:+359884196237',
   /** Telegram contact for the buttons under each bottle. Empty hides the Telegram button. */
-  telegram: 'https://t.me/aresKV_bot'
+  telegram: 'https://t.me/aresKV_bot',
+  /** Trading identity. Fill eik and street from the ТР entry before Ads verification:
+   *  footer, contacts and documents must carry the identical string. */
+  eik: '000000000',
+  registeredAddress: 'гр. София, България',
+  deliveryFees: { sofia: 0, freeFrom: 0, bansko: 0, note: 'Доставката е с включена цена до адрес в София.' },
+  hours: { open: '10:00', close: '22:00', days: 'всеки ден' }
 };
 
 /** A room: the colours the whole page takes while one chapter is on stage. */
