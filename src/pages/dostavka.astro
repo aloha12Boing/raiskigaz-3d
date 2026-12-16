@@ -3,21 +3,13 @@ import Prose from '../layouts/Prose.astro';
 import { site } from '../config/site';
 const base = import.meta.env.BASE_URL;
 
-const zones = [
-  { name: 'Център, Лозенец, Студентски, Витоша', when: 'всеки ден, 10:00–22:00' },
-  { name: 'Младост, Слатина, Изток, Изгрев', when: 'всеки ден, 10:00–22:00' },
-  { name: 'Бояна, Княжево, Овча купел, Люлин', when: 'всеки ден, 11:00–21:00' },
-  { name: 'Надежда, Връбница, Илиянци, Орландовци', when: 'всеки ден, 11:00–21:00' },
-  { name: 'Кремиковци, Нови Искър, Банкя', when: 'с уговорка, 12:00–20:00' },
-  { name: 'Банско и сезонни обекти', when: 'с уговорка, предварително' }
-];
 ---
 <Prose
-  title={`Доставка на N2O в София: зони и часове — ${site.brand}`}
-  description="Зони, часове, цени и срокове за доставка на бутилки E942 в София и Банско. Доставка до врата, с документ."
+  title={`Доставка на N2O в София — ${site.brand}`}
+  description="Доставка на бутилки E942 в София всеки ден и в Банско с уговорка. Цената е включена, срокът се потвърждава по телефона."
   eyebrow="Доставка"
   h1="Къде и кога караме"
-  lede="Караме по квартали и часови пояси, за да не чакаш. Кажи квартала, казваме кога идваме."
+  lede="Доставяме в цяла София всеки ден и в Банско с уговорка. Кажи квартала и ще ти кажем кога идваме."
 >
   <h2>Как протича</h2>
   <ol>
@@ -25,16 +17,6 @@ const zones = [
     <li>Потвърждаваме цена, документ и час.</li>
     <li>Идваме в пояса на квартала. Проверяваш бутилката, плащаш, вземаш документа.</li>
   </ol>
-
-  <h2>Пояси и часове</h2>
-  <table class="zones">
-    <thead><tr><th scope="col">Квартали</th><th scope="col">Кога</th></tr></thead>
-    <tbody>
-      {zones.map((z) => (
-        <tr><td>{z.name}</td><td>{z.when}</td></tr>
-      ))}
-    </tbody>
-  </table>
 
   <h2>Цена на доставката</h2>
   <p>
@@ -56,42 +38,5 @@ const zones = [
   :global(main) :global(.prose) ol {
     margin-left: 0;
     padding-left: 1.6em;
-  }
-
-  table.zones { width: 100%; }
-  table.zones th:first-child { width: 68%; }
-  table.zones td { vertical-align: top; }
-  table.zones td + td {
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-    white-space: nowrap;
-  }
-  table.zones th { padding-bottom: 14px; }
-  table.zones td { padding-top: 13px; padding-bottom: 13px; }
-
-  /* на телефон таблицата става един ред на квартал: имената горе, часът под тях */
-  @media (max-width: 600px) {
-    table.zones, table.zones tbody, table.zones tr, table.zones td { display: block; width: auto; }
-    table.zones thead {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-    table.zones tr { padding: 14px 0; border-top: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); }
-    table.zones tr:first-child { border-top: 0; padding-top: 0; }
-    table.zones td { padding: 0; border: 0; }
-    table.zones td:first-child { font-weight: 600; line-height: 1.5; text-wrap: pretty; }
-    table.zones td + td {
-      margin-top: 6px;
-      font-family: var(--mono);
-      font-size: .74rem;
-      font-weight: 600;
-      letter-spacing: .05em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
   }
 </style>
