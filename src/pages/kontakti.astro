@@ -10,40 +10,24 @@ const base = import.meta.env.BASE_URL;
   h1="Обади се"
   lede="Вдигаме всеки ден от 10 до 22. Кажи колко бутилки и къде. Цената връщаме веднага."
 >
-  <h2>Връзка</h2>
   <div class="k-grid">
     <div class="k-main">
       <dl class="pairs">
         <div><dt>Телефон</dt><dd><a href={site.phoneHref}>{site.phoneDisplay}</a></dd></div>
-        <div><dt>Telegram</dt><dd>Пиши ни в <a class:list={[!site.telegram && "is-soon"]} href={site.telegram || undefined} target={site.telegram ? "_blank" : undefined} rel="noopener" aria-disabled={!site.telegram}>Telegram</a></dd></div>
+        <div><dt>Telegram</dt><dd><a class:list={[!site.telegram && "is-soon"]} href={site.telegram || undefined} target={site.telegram ? "_blank" : undefined} rel="noopener" aria-disabled={!site.telegram}>Пиши в Telegram</a></dd></div>
         <div><dt>Работно време</dt><dd>{site.hours.days}, {site.hours.open}–{site.hours.close}</dd></div>
         <div><dt>Доставка</dt><dd>София всеки ден, Банско с уговорка</dd></div>
+        <div><dt>За документа</dt><dd>Фирма или ЕТ, ЕИК и адрес на получателя</dd></div>
+        <div><dt>Продавач</dt><dd>{site.brand}, {site.legalForm}, {site.registeredAddress}</dd></div>
       </dl>
-
-      <h2>Продавач</h2>
-      <p>
-        {site.brand}, {site.legalForm}, {site.registeredAddress}.
-        Продаваме хранителна добавка E942 на фирми и ЕТ, с документ.
-      </p>
-
-      <h2>Какво ни трябва</h2>
-      <p>
-        Фирма или ЕТ, ЕИК, адрес и име на получателя. Документ даваме на всяка доставка, и при плащане в брой.
-      </p>
-
-      <h2>Къде доставяме</h2>
-      <p>
-        Цяла София, всеки ден. Банско и сезонните обекти с уговорка. Часове и пояси: <a href={`${base}dostavka/`}>доставка</a>.
-      </p>
     </div>
 
     <aside class="k-card">
       <p class="k-card-tag">Частно лице?</p>
       <p class="k-card-text">
-        Трябва ти ЕТ с вписан предмет на дейност, иначе не можем да ти дадем документ. Стъпките са на <a href={`${base}za-targovci/`}>За&nbsp;търговци</a>, под час е.
+        Трябва ти ЕТ с вписан предмет на дейност, иначе не можем да ти дадем документ.
       </p>
-      <a class="btn k-card-call" href={site.phoneHref}>Обади се: {site.phoneDisplay}</a>
-      <a class:list={["k-card-tg", !site.telegram && "is-soon"]} href={site.telegram || undefined} target={site.telegram ? "_blank" : undefined} rel="noopener" aria-disabled={!site.telegram}>ни пиши в Telegram</a>
+      <a class="k-card-more" href={`${base}za-targovci/`}>Как се регистрира ЕТ</a>
     </aside>
   </div>
 </Prose>

@@ -777,3 +777,4 @@ html.is-3d.pin-wholesale .wholesale-copy{position:sticky;top:0;height:calc(var(-
 }
 /* footer nav is the densest tap area on every page */
 .trust-nav a{min-height:40px;display:inline-flex;align-items:center}
+.k-card-more{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--lamp);text-underline-offset:4px}
