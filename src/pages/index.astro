@@ -12,7 +12,7 @@ const links = [
   { href: '#quote', label: 'Звънни' },
   { href: '#faq', label: 'Питания' }
 ];
-const ticker = ['Газ, който те вдига', 'Food-grade N2O · E942', 'София и нататък', 'Купон до сутринта', 'Кеш или превод', 'Пращаме до вратата'];
+const ticker = ['София и нататък', 'Кеш или превод', 'Пращаме до вратата'];
 // Everything the scroll script needs to colour the rooms, in one attribute.
 // first screen: marker doodles (three shaken copies each, so the lines can boil) and the words on the tape
 const doodleSets = [DOODLES_L, DOODLES_R].map((set) => set.map((d) => ({ d, copies: shaken(d) })));
@@ -78,7 +78,7 @@ const pageSchema = {
     {
       '@type': 'FAQPage',
       '@id': `${origin.href}#faq`,
-      mainEntity: faq.map((f) => ({
+      mainEntity: faq.slice(0, 3).map((f) => ({
         '@type': 'Question',
         name: f.q,
         acceptedAnswer: { '@type': 'Answer', text: f.a }
@@ -243,9 +243,9 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
                     });
                   })()}
                 </ul>
-                <p class="tariff-note">
-                  Цените са с включено ДДС и доставка из София. Банско — с уговорка.
-                </p>
+                {i === 0 && (
+                  <p class="tariff-note">С включено ДДС и доставка из София. Банско — с уговорка.</p>
+                )}
                 </div>
               </div>
             </details>
@@ -337,10 +337,11 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
           <h2>Преди да звъннеш, <span class="plate">виж тук.</span></h2>
         </div>
         <div class="faq-list">
-          {faq.map((f) => (
+          {faq.slice(0, 3).map((f) => (
             <details><summary>{f.q}</summary><p>{f.a}</p></details>
           ))}
         </div>
+        <p class="faq-more"><a href="faq/">Още питания</a></p>
       </div>
     </section>
   </main>
@@ -360,15 +361,13 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
         </div>
         <div class="footer-col">
           <h2>Къде караме</h2>
-          <p>В София, всеки ден</p>
-          <p>Банско — с уговорка</p>
-          <p>До вратата, лично</p>
+          <p>София всеки ден, Банско с уговорка</p>
+          <p><a href="dostavka/">Часове и пояси</a></p>
         </div>
         <div class="footer-col">
           <h2>Безопасност</h2>
-          <p>Бутилката е под налягане. Само със сифон или диспенсър за нея.</p>
-          <p>На хладно, далеч от деца, котлони и слънце.</p>
-          <p>Не я пробивай. Не я хвърляй в огън.</p>
+          <p>Съд под налягане: само със сифон или диспенсър.</p>
+          <p><a href="usloviya/">Как се пази</a></p>
         </div>
       </div>
       <nav class="footer-links" aria-label="Информация">
