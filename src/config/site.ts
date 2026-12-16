@@ -1,8 +1,8 @@
 // Single source for business facts, the four bottles and the colour of each room.
 
 export const site = {
-  brand: 'Райски газ София',
-  short: 'Райски газ',
+  brand: 'N2O София',
+  short: 'N2O',
   url: 'https://raiskigazsofia.com/',
   phoneDisplay: '088 419 6237',
   phoneHref: 'tel:+359884196237',
