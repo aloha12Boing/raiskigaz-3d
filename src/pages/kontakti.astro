@@ -20,15 +20,15 @@ const base = import.meta.env.BASE_URL;
         <div><dt>Доставка</dt><dd>София всеки ден, Банско с уговорка</dd></div>
       </dl>
 
-      <h2>Търговец</h2>
+      <h2>Продавач</h2>
       <p>
-        {site.brand}, ЕИК {site.eik}, адрес на управление: {site.registeredAddress}.
-        Продаваме хранителна добавка E942 на търговци, с фактура. Фирма или ЕТ.
+        {site.brand}, {site.legalForm}, {site.registeredAddress}.
+        Продаваме хранителна добавка E942 на фирми и ЕТ, с документ.
       </p>
 
-      <h2>Реквизити за фактура</h2>
+      <h2>Какво ни трябва</h2>
       <p>
-        За фактура: фирма или ЕТ, ЕИК, адрес и име на получателя. Документ даваме на всяка доставка, и при плащане в брой.
+        Фирма или ЕТ, ЕИК, адрес и име на получателя. Документ даваме на всяка доставка, и при плащане в брой.
       </p>
 
       <h2>Къде доставяме</h2>
@@ -40,7 +40,7 @@ const base = import.meta.env.BASE_URL;
     <aside class="k-card">
       <p class="k-card-tag">Частно лице?</p>
       <p class="k-card-text">
-        Трябва ти ЕТ с вписан предмет на дейност, иначе не издаваме фактура. Стъпките са на <a href={`${base}za-targovci/`}>За&nbsp;търговци</a>, под час е.
+        Трябва ти ЕТ с вписан предмет на дейност, иначе не можем да ти дадем документ. Стъпките са на <a href={`${base}za-targovci/`}>За&nbsp;търговци</a>, под час е.
       </p>
       <a class="btn k-card-call" href={site.phoneHref}>Обади се: {site.phoneDisplay}</a>
       <a class:list={["k-card-tg", !site.telegram && "is-soon"]} href={site.telegram || undefined} target={site.telegram ? "_blank" : undefined} rel="noopener" aria-disabled={!site.telegram}>ни пиши в Telegram</a>

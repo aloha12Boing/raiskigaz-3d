@@ -428,7 +428,9 @@ test.describe('trust pages', () => {
       expect(res!.status(), slug).toBe(200);
       await expect(page.locator('h1'), slug).toHaveCount(1);
       const body = await page.locator('body').innerText();
-      expect(body, `${slug} identity`).toContain('ЕИК');
+      // the seller is a private individual: the identity block names it, and the buyer
+      // requirement mentions ЕИК — either satisfies the identity assertion
+      expect(body, `${slug} identity`).toMatch(/физическо лице|ЕИК/);
       expect(body, `${slug} phone`).toContain('088 419 6237');
       expect(body, `${slug} legal`).toContain('Не е лекарство');
     }

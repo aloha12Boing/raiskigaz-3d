@@ -29,7 +29,7 @@ const cash = [
 const underline = shaken(UNDERLINE, 2);
 const tape = 'Food-grade N2O / E942 · За хората · Купон до сутринта · ';
 const faq = [
-  { q: "Кой може да поръча?", a: "Фирми и ЕТ, така иска Законът за здравето (чл. 54а). Частно лице? Трябва ти ЕТ с вписан предмет на дейност. ЕИК даваш при поръчка, влиза във фактурата." },
+  { q: "Кой може да поръча?", a: "Фирми и ЕТ, така иска Законът за здравето (чл. 54а). Частно лице? Трябва ти ЕТ с вписан предмет на дейност. ЕИК даваш при поръчка." },
   { q: "Какво е N2O (E942)?", a: "Хранителна добавка E942, диазотен оксид с хранително качество. По закон се ползва в храни като пропелент: сметана, кремове, коктейли, нитро кафе. Добавка е, не лекарство." },
   { q: "Какво ми трябва, за да поръчам?", a: "Телефон, адрес и ЕИК. Кажи колко бутилки и кога, другото го уреждаме по телефона." },
   { q: "Как се плаща?", a: "В брой на вратата или по банка. Цената зависи от количеството, казваме я по телефона веднага." },
@@ -320,7 +320,7 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
             {[...site.phoneDisplay].map((ch, i) => <span class="digit" style={`--i:${i}`} aria-hidden="true">{ch === ' ' ? ' ' : ch}</span>)}
           </a>
           <dl class="sheet-list">
-            <div><dt>Фирма/ЕТ и ЕИК</dt><dd>вписва се във фактурата</dd></div>
+            <div><dt>Фирма/ЕТ и ЕИК</dt><dd>за документа</dd></div>
             <div><dt>Какво</dt><dd>бутилки и грамаж</dd></div>
             <div><dt>Къде</dt><dd>адрес или квартал</dd></div>
             <div><dt>Колко</dt><dd>една или кашон</dd></div>
@@ -386,7 +386,7 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
       <div class="footer-bottom">
         <span class="footer-id">
           © 2026 {site.brand}<br />
-          Търговец: {site.brand} · ЕИК {site.eik}<br />
+          Продавач: {site.brand}, {site.legalForm}<br />
           {site.registeredAddress}<br />
           <a href="kontakti/">Контакти</a>
         </span>

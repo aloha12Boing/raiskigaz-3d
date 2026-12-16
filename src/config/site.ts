@@ -9,9 +9,9 @@ export const site = {
   /** Telegram contact for the buttons under each bottle. Empty hides the Telegram button. */
   /** Empty keeps the Telegram buttons visible but inert until there is a real handle. */
   telegram: '',
-  /** Trading identity. Fill eik and street from the ТР entry before Ads verification:
-   *  footer, contacts and documents must carry the identical string. */
-  eik: '000000000',
+  /** Sold by a private individual. No ЕИК, no register entry: keep that true everywhere. */
+  legalForm: 'физическо лице',
+  eik: '',
   registeredAddress: 'гр. София, България',
   deliveryFees: { sofia: 0, freeFrom: 0, bansko: 0, note: 'Доставката е с включена цена до адрес в София.' },
   hours: { open: '10:00', close: '22:00', days: 'всеки ден' }
