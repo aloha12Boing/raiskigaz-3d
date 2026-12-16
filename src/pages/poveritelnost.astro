@@ -7,57 +7,156 @@ import { site } from '../config/site';
   description="Какви данни събираме при поръчка по телефон и Telegram, защо, колко дълго ги пазим и какви са правата ти."
   eyebrow="Поверителност"
   h1="Какво знаем за теб."
-  lede="Малко: колкото да доставим и да издадем фактура. Без профилиране, без analytics засега."
+  lede="Малко: колкото да доставим и да издадем фактура. Без профилиране, без рекламни пиксели."
 >
-  <h2>1. Администратор</h2>
-  <p>
-    {site.brand}, ЕИК {site.eik}, {site.registeredAddress}. За всичко по данните:
-    <a href={site.phoneHref}>{site.phoneDisplay}</a> или <a href={site.telegram} target="_blank" rel="noopener">Telegram</a>.
-  </p>
+  <p class="docmeta">Версия от 16 декември 2026 г.</p>
 
-  <h2>2. Какви данни</h2>
-  <ul>
-    <li>Име и телефон — за да вдигнем и да се върнем на адрес.</li>
-    <li>Адрес за доставка.</li>
-    <li>Фирма/ЕТ, ЕИК, адрес на получателя — за фактурата.</li>
-    <li>Съдържание на разговора и на съобщенията в Telegram, доколкото е нужно за поръчката.</li>
-  </ul>
-  <p>Не искаме имейл, не искаме ЕГН, не искаме данни за карта — плащанията са в брой или по банка.</p>
+  <div class="doc">
+    <h2><span class="n">1.</span> Администратор</h2>
+    <p>
+      {site.brand}, ЕИК {site.eik}, {site.registeredAddress}. За всичко по данните:
+      <a href={site.phoneHref}>{site.phoneDisplay}</a> или
+      <a href={site.telegram} target="_blank" rel="noopener">Telegram</a>. Пиши на телефона и за
+      искане по точка 6 — не е нужно да го пускаш по пощата.
+    </p>
 
-  <h2>3. Основание</h2>
-  <p>
-    Изпълнение на договор за продажба (чл. 6, ал. 1, б. „б“ GDPR) и законови задължения за
-    счетоводство и данъци (чл. 6, ал. 1, б. „в“).
-  </p>
+    <h2><span class="n">2.</span> Какви данни</h2>
+    <ul class="list">
+      <li>Име и телефон — за да вдигнем и да потвърдим поръчката.</li>
+      <li>Адрес за доставка.</li>
+      <li>Фирма или ЕТ, ЕИК, адрес на получателя — за фактурата.</li>
+      <li>
+        Съдържание на разговора и на съобщенията в Telegram, доколкото е нужно за поръчката.
+      </li>
+    </ul>
+    <p>
+      Не искаме имейл, не искаме ЕГН, не искаме данни за карта — плащанията са в брой или по
+      банка.
+    </p>
 
-  <h2>4. Колко дълго</h2>
-  <p>
-    Фактурите и счетоводните документи — 10 години, както изисква законът. Останалите данни за
-    поръчката — до 2 години след доставката, после се изтриват.
-  </p>
+    <h2><span class="n">3.</span> Основание</h2>
+    <p>
+      Изпълнение на договор за продажба (чл. 6, ал. 1, б. „б“ GDPR) и законови задължения за
+      счетоводство и данъци (чл. 6, ал. 1, б. „в“). За отчет пред НАП ползваме само това, което
+      законът иска.
+    </p>
 
-  <h2>5. Кой ги вижда</h2>
-  <p>
-    Само ние и куриерът, който изпълнява доставката. Не продаваме и не даваме данни на трети
-    страни за маркетинг.
-  </p>
+    <h2><span class="n">4.</span> Колко дълго</h2>
+    <p>
+      Фактурите и счетоводните документи — 10 години, както изисква законът. Останалите данни за
+      поръчката — до 2 години след доставката, после се трият. Разговорите не се записват.
+    </p>
 
-  <h2>6. Права</h2>
-  <p>
-    Достъп, коригиране, изтриване, ограничаване, пренос и възражение — по телефона или в
-    Telegram. Отговаряме до месец. Ако не сме се разбрали: Комисия за защита на личните данни.
-  </p>
+    <h2><span class="n">5.</span> Кой ги вижда</h2>
+    <p>
+      Само ние и куриерът, който изпълнява доставката. Не продаваме и не даваме данни на трети
+      страни за маркетинг. Куриерът е отделен администратор за своята част от доставката.
+    </p>
 
-  <h2>7. Бисквитки</h2>
-  <p>
-    Сайтът не слага бисквитки за проследяване. Единствената бисквитка е за
-    <b>затвореното предварително издание</b> — пази ключа за достъп 30 дни. Когато добавим
-    рекламен или статистически код, тук ще пише кой е и ще има банер с ясно „отказ“.
-  </p>
+    <h2><span class="n">6.</span> Права</h2>
+    <p>
+      Достъп, коригиране, изтриване, ограничаване, пренос и възражение — по телефона или в
+      Telegram. Отговаряме до месец. Ако не сме се разбрали, жалбата отива до Комисия за защита
+      на личните данни, бул. „Проф. Цветан Лазаров“ 2, 1592 София —
+      <a href="https://www.kzld.bg" target="_blank" rel="noopener">kzld.bg</a>.
+    </p>
 
-  <h2>8. Хостинг</h2>
-  <p>
-    Сайтът се сервира от Cloudflare Pages. Доставчикът вижда технически данни по заявката
-    (IP, агент), както всеки хостинг.
-  </p>
+    <h2><span class="n">7.</span> Бисквитки</h2>
+    <p>
+      Сайтът не слага бисквитки за проследяване и няма рекламен код. Единствената ни бисквитка е
+      за <b>затвореното предварително издание</b> — пази ключа за достъп 30 дни и изчезва, когато
+      излезем от него.
+    </p>
+    <p>
+      Хостингът може да сложи своя строго необходима бисквитка срещу ботове — тя не те следи
+      между сайтове. Когато добавим статистика или рекламен код, тук ще пише кой е и ще има банер
+      с ясно „отказ“.
+    </p>
+
+    <h2><span class="n">8.</span> Хостинг и извън ЕС</h2>
+    <p>
+      Сайтът се сервира от Cloudflare Pages, който обработва технически данни по заявката (IP,
+      агент) като наш доставчик по чл. 28 GDPR. Сървърите на Cloudflare не са само в ЕС, затова
+      прехвърлянето извън ЕС става по стандартните договорни клаузи на доставчика. Данните от
+      фактурите не излизат от ЕС.
+    </p>
+
+    <h2><span class="n">9.</span> Промени</h2>
+    <p>
+      Ако политиката се промени, датата горе се сменя и старата версия отпада. За вече приета
+      поръчка важи версията, при която е приета.
+    </p>
+  </div>
+
+  <style>
+    .docmeta {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: color-mix(in srgb, var(--fg) 88%, transparent);
+      margin: 0 0 1em;
+    }
+
+    /* the number hangs on the same rail as the body text, so a heading and its paragraph
+       share one left edge and a narrow screen can never strand the number on its own line */
+    /* the number is out of flow in a fixed rail, so every heading line keeps one
+       left edge and a narrow screen can never strand the number on its own line */
+    .doc h2 {
+      position: relative;
+      padding-left: 2.1em;
+      text-wrap: balance;
+    }
+    .doc h2 .n {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 2.6em;
+      padding-right: 0.25em;
+      text-align: right;
+      font-size: 0.82em;
+      font-weight: 600;
+      color: color-mix(in srgb, var(--fg) 55%, transparent);
+      font-variant-numeric: tabular-nums;
+    }
+    /* body copy stands on the same rail as the heading text, so the number reads as
+       the clause's index instead of as a stray */
+    .doc p,
+    .doc .cite {
+      margin-left: 2.1em;
+    }
+    .doc p {
+      text-wrap: pretty;
+    }
+
+    /* global.css clears list markers and padding; the marker hangs on the body rail so
+       item text keeps the same left edge as the paragraphs */
+    .doc .list {
+      list-style: none;
+      margin: 0.8em 0 1.2em 1.05em;
+    }
+    .doc .list li {
+      position: relative;
+      padding-left: 1.05em;
+      text-indent: -1.05em;
+    }
+    .doc .list li::before {
+      content: "";
+      position: absolute;
+      left: -1.05em;
+      top: 0.72em;
+      width: 0.4em;
+      height: 0.4em;
+      border-radius: 50%;
+      background: var(--lamp);
+    }
+    .doc + .prose-back {
+      margin-top: 2.8em;
+    }
+    .doc p + h2,
+    .doc ul + h2,
+    .doc .list + h2 {
+      margin-top: 2.6em;
+    }
+  </style>
 </Prose>

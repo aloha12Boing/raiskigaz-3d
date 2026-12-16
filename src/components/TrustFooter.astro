@@ -20,7 +20,7 @@ const links = [
     </p>
     <p>
       <a href={site.phoneHref}>{site.phoneDisplay}</a> ·
-      <a href={site.telegram} target="_blank" rel="noopener">Telegram</a>
+      <a class:list={[!site.telegram && "is-soon"]} href={site.telegram || undefined} target={site.telegram ? "_blank" : undefined} rel="noopener" aria-disabled={!site.telegram}>Telegram</a>
     </p>
   </div>
   <nav class="trust-nav" aria-label="Информация">

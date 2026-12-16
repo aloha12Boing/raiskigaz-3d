@@ -2,6 +2,7 @@
 import Prose from '../layouts/Prose.astro';
 import { site, products } from '../config/site';
 const base = import.meta.env.BASE_URL;
+const tiers = [1, 2, 3, 4, 5, 6];
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
@@ -37,34 +38,43 @@ const schema = {
   description="Цени в евро с включено ДДС за бутилки 640, 670, 1400 и 2000 грама, по количество. Доставката в София е с включена цена."
   eyebrow="Цени"
   h1="Цени. Без дребни букви."
-  lede="Всичко е в евро и с включено ДДС. Колкото повече бутилки, толкова по-ниска цена на брой. Доставката в София е с включена цена."
+  lede="Всичко е в евро и с включено ДДС. Числата са за цялото количество, не за бутилка — колкото повече взимаш, толкова по-ниска излиза бройката. Доставката в София е с включена цена."
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(schema)} />
 
+  <p class="table-legend">
+    <span class="lg lg-talk">по дог.</span> значи цена по договаряне за това количество.
+    <span class="lg lg-na">—</span> значи, че за бутилката няма такова ниво.
+  </p>
+
   <table class="price-table">
+    <caption>Цена за цялото количество, в евро с ДДС</caption>
     <thead>
-      <tr><th>Бутилка</th><th>1 бр</th><th>2 бр</th><th>3 бр</th><th>4 бр</th><th>5 бр</th><th>6 бр</th></tr>
+      <tr>
+        <th scope="col">Бутилка</th>
+        {tiers.map((q) => <th scope="col">{q} бр</th>)}
+      </tr>
     </thead>
     <tbody>
       {products.map((p) => (
         <tr>
-          <td><b>{p.net}</b><br /><small>{p.name}</small></td>
-          {[1, 2, 3, 4, 5, 6].map((q) => {
+          <th scope="row"><b>{p.net}</b><small>{p.name}</small></th>
+          {tiers.map((q) => {
             const t = p.prices.find((x) => x.qty === q);
-            return <td data-q={`${q} бр`} class={!t ? 'is-na' : t.eur ? '' : 'is-talk'}>
-              {!t ? '—' : t.eur ? `${t.eur} €` : 'по дог.'}
-            </td>;
+            return (
+              <td data-q={`${q} бр`} class={!t ? 'is-na' : t.eur ? '' : 'is-talk'}>
+                {!t ? '—' : t.eur ? `${t.eur} €` : 'по дог.'}
+              </td>
+            );
           })}
         </tr>
       ))}
     </tbody>
   </table>
 
-  <p class="table-note">„по дог.“ значи цена по договаряне при това количество. „—“ значи, че няма такова ниво за бутилката.</p>
-
   <p class="price-cta">
     <a class="btn" href={site.phoneHref}>Звънни: {site.phoneDisplay}</a>
-    <a class="btn btn-ghost" href={site.telegram} target="_blank" rel="noopener">Пиши в Telegram</a>
+    <a class:list={["btn btn-ghost", !site.telegram && "is-soon"]} href={site.telegram || undefined} target={site.telegram ? "_blank" : undefined} rel="noopener" aria-disabled={!site.telegram}>Пиши в Telegram</a>
   </p>
 
   <h2>Доставка</h2>
@@ -76,14 +86,117 @@ const schema = {
   <h2>Как се плаща</h2>
   <p>В брой на вратата или по банка. За всяка доставка издаваме фактура или касов бон.</p>
 
-  <h2>Защо цените зависят от количеството</h2>
+  <h2>Защо цената пада с количеството</h2>
   <p>
-    Една доставка носи разходи, които не растат с бройката. Затова при 4 и повече бутилки от
+    Една доставка носи разходи, които не растат с бройката. Затова от 4 бутилки нагоре от
     един вид цената се договаря — и слиза, вместо да стои.
   </p>
 
   <p class="callout">
-    Всички цени са за търговци и са с включено ДДС. Ако си частно лице — виж
-    <a href={`${base}za-targovci/`}>как се купува с ЕТ</a>.
+    Всички цени са за търговци и са с включено ДДС. Частно лице си?
+    <a href={`${base}za-targovci/`}>Виж как се купува с ЕТ</a>.
   </p>
 </Prose>
+
+<style>
+  /* the note sits above the table: the reader meets „по дог.“ before the cells do */
+  .table-legend {
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--muted);
+    max-width: 54ch;
+    margin: 1.4em 0 0.9em;
+  }
+  .table-legend .lg {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  .table-legend .lg-talk {
+    color: var(--fg);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lamp) 55%, transparent);
+  }
+  .table-legend .lg-na {
+    color: color-mix(in srgb, var(--fg) 50%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 22%, transparent);
+  }
+
+  table.price-table caption {
+    caption-side: top;
+    text-align: left;
+    padding: 0 0 10px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  /* 31% for a column of short labels was mostly empty paper; give the tiers the room */
+  table.price-table th:first-child,
+  table.price-table td:first-child {
+    width: 11.5rem;
+  }
+  table.price-table th {
+    padding-bottom: 12px;
+  }
+  table.price-table th[scope='row'] {
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--fg);
+    padding-block: 12px;
+  }
+  table.price-table td {
+    padding-block: 12px;
+  }
+  table.price-table th[scope='row'] small {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.76rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+  }
+  /* 34% of the text colour was 2.8:1 on the night ground — the dashes are data */
+  table.price-table td.is-na {
+    color: color-mix(in srgb, var(--fg) 50%, transparent);
+  }
+  table.price-table td.is-talk {
+    color: var(--fg);
+    text-decoration: underline dashed color-mix(in srgb, var(--lamp) 65%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  @media (max-width: 640px) {
+    .table-legend {
+      margin-top: 1.1em;
+    }
+    /* the cards carry their own head, and a table-caption shrinks to its column
+       width once the table is a block — drop it, the lede already says the same */
+    .price-table caption {
+      display: none;
+    }
+    /* cards: the markers still have to read, and the row label is now the card head */
+    table.price-table th[scope='row'] {
+      grid-column: 1 / -1;
+      display: block;
+      border: 0;
+      border-bottom: 1px dashed color-mix(in srgb, var(--fg) 18%, transparent);
+      padding: 0 0 8px;
+      margin-bottom: 4px;
+      font-size: 1rem;
+    }
+    table.price-table th[scope='row'] small {
+      margin-top: 2px;
+    }
+    table.price-table td.is-talk {
+      font-size: 0.78rem;
+    }
+  }
+</style>

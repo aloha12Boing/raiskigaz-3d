@@ -7,7 +7,8 @@ export const site = {
   phoneDisplay: '088 419 6237',
   phoneHref: 'tel:+359884196237',
   /** Telegram contact for the buttons under each bottle. Empty hides the Telegram button. */
-  telegram: 'https://t.me/aresKV_bot',
+  /** Empty keeps the Telegram buttons visible but inert until there is a real handle. */
+  telegram: '',
   /** Trading identity. Fill eik and street from the ТР entry before Ads verification:
    *  footer, contacts and documents must carry the identical string. */
   eik: '000000000',

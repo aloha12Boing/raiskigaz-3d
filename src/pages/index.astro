@@ -173,12 +173,16 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z" /></svg>
               Обади се, брат
             </a>
-            {site.telegram && (
-              <a class="btn btn-big btn-ghost" href={site.telegram} target="_blank" rel="noopener">
+            <a
+              class:list={['btn btn-big btn-ghost', !site.telegram && 'is-soon']}
+              href={site.telegram || undefined}
+              target={site.telegram ? '_blank' : undefined}
+              rel="noopener"
+              aria-disabled={!site.telegram}
+            >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.6 2.9 10.8c-.9.35-.88 1.1-.16 1.33l4.7 1.47 1.8 5.6c.22.62.4.86.83.86.42 0 .6-.19.84-.42l2.3-2.24 4.76 3.52c.87.48 1.5.23 1.72-.81l3.1-14.6c.32-1.28-.49-1.86-1.3-1.5zM8.2 13.2l9.6-6.05c.45-.27.86-.12.52.18l-7.9 7.14-.3 3.3z" /></svg>
-                Пиши в Telegram
-              </a>
-            )}
+              Пиши в Telegram
+            </a>
           </div>
           <ul class="facts">
             <li>За търговци</li>
@@ -250,12 +254,17 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z" /></svg>
                 Обади се
               </a>
-              {site.telegram && (
-                <a class="btn btn-ghost" href={site.telegram} target="_blank" rel="noopener" aria-label={`Пиши в Telegram за ${p.name}`}>
+              <a
+                class:list={['btn btn-ghost', !site.telegram && 'is-soon']}
+                href={site.telegram || undefined}
+                target={site.telegram ? '_blank' : undefined}
+                rel="noopener"
+                aria-disabled={!site.telegram}
+                aria-label={`Пиши в Telegram за ${p.name}`}
+              >
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.6 2.9 10.8c-.9.35-.88 1.1-.16 1.33l4.7 1.47 1.8 5.6c.22.62.4.86.83.86.42 0 .6-.19.84-.42l2.3-2.24 4.76 3.52c.87.48 1.5.23 1.72-.81l3.1-14.6c.32-1.28-.49-1.86-1.3-1.5zM8.2 13.2l9.6-6.05c.45-.27.86-.12.52.18l-7.9 7.14-.3 3.3z" /></svg>
-                  Telegram
-                </a>
-              )}
+                Telegram
+              </a>
             </div>
           </div>
         </article>
@@ -347,7 +356,7 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
         <div class="footer-call">
           <p class="tag"><span class="dot"></span>Контакт</p>
           <a class="footer-phone" href={site.phoneHref}>{site.phoneDisplay}</a>
-          <a class="quiet" href={site.telegram} target="_blank" rel="noopener">Или пиши в Telegram</a>
+          <a class:list={["quiet", !site.telegram && "is-soon"]} href={site.telegram || undefined} target={site.telegram ? "_blank" : undefined} rel="noopener" aria-disabled={!site.telegram}>Или пиши в Telegram</a>
         </div>
         <div class="footer-col">
           <h2>Къде караме</h2>

@@ -27,8 +27,8 @@ const zones = [
   </ol>
 
   <h2>Пояси и часове</h2>
-  <table>
-    <thead><tr><th>Квартали</th><th>Кога</th></tr></thead>
+  <table class="zones">
+    <thead><tr><th scope="col">Квартали</th><th scope="col">Кога</th></tr></thead>
     <tbody>
       {zones.map((z) => (
         <tr><td>{z.name}</td><td>{z.when}</td></tr>
@@ -38,8 +38,8 @@ const zones = [
 
   <h2>Цена на доставката</h2>
   <p>
-    Доставката е с включена цена до адрес в София — не се доплаща. За Банско и извън София
-    цената се уговаря с количеството.
+    В София доставката е включена в цената — не се доплаща нищо отгоре. За Банско и извън
+    София цената се уговаря с количеството.
   </p>
 
   <h2>Срок</h2>
@@ -55,3 +55,47 @@ const zones = [
     <a href={`${base}usloviya/`}>условията</a>, раздел 8.
   </p>
 </Prose>
+
+<style>
+  :global(main) :global(.prose) ol {
+    margin-left: 0;
+    padding-left: 1.6em;
+  }
+
+  table.zones { width: 100%; }
+  table.zones th:first-child { width: 68%; }
+  table.zones td { vertical-align: top; }
+  table.zones td + td {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+  table.zones th { padding-bottom: 14px; }
+  table.zones td { padding-top: 13px; padding-bottom: 13px; }
+
+  /* на телефон таблицата става един ред на квартал: имената горе, часът под тях */
+  @media (max-width: 600px) {
+    table.zones, table.zones tbody, table.zones tr, table.zones td { display: block; width: auto; }
+    table.zones thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    table.zones tr { padding: 14px 0; border-top: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); }
+    table.zones tr:first-child { border-top: 0; padding-top: 0; }
+    table.zones td { padding: 0; border: 0; }
+    table.zones td:first-child { font-weight: 600; line-height: 1.5; text-wrap: pretty; }
+    table.zones td + td {
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-size: .74rem;
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+  }
+</style>

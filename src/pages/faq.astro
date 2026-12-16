@@ -3,7 +3,7 @@ import Prose from '../layouts/Prose.astro';
 import { site } from '../config/site';
 const base = import.meta.env.BASE_URL;
 
-const qa = [
+const qa: { q: string; a: string; html?: string }[] = [
   {
     q: 'Какво точно продавате?',
     a: 'Диазотен оксид с хранително качество — хранителна добавка E942 — в бутилки от 640 до 2000 грама. Ползва се със сифон или диспенсър за сметана, кремове, коктейли и нитро кафе.'
@@ -38,7 +38,8 @@ const qa = [
   },
   {
     q: 'Може ли да върна бутилка?',
-    a: 'Пломбирана и неотворена — да, в 14 дни. Отворена — само при дефект или отклонение в теглото. Виж „Общи условия“, раздел 8.'
+    a: 'Пломбирана и неотворена — да, в 14 дни. Отворена — само при дефект или отклонение в теглото. Виж „Общи условия“, раздел 8.',
+    html: `Пломбирана и неотворена — да, в 14 дни. Отворена — само при дефект или отклонение в теглото. Виж <a href="${base}usloviya/">„Общи условия“, раздел 8</a>.`
   }
 ];
 const schema = {
@@ -61,14 +62,79 @@ const schema = {
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(schema)} />
 
   {qa.map((x, i) => (
-    <section>
-      <h2><span>{i + 1}.</span> {x.q}</h2>
-      <p>{x.a}</p>
+    <section class="qa">
+      <h2><span class="qa-n">{i + 1}.</span> {x.q}</h2>
+      <p set:html={x.html ?? x.a} />
     </section>
   ))}
 
-  <p>
-    Цените са <a href={`${base}ceni/`}>тук</a>, доставката — <a href={`${base}dostavka/`}>тук</a>,
-    а ЕТ регистрацията — <a href={`${base}za-targovci/`}>тук</a>.
+  <p class="faq-cta">
+    <a class="btn" href={site.phoneHref}>Звънни: {site.phoneDisplay}</a>
+  </p>
+
+  <p class="faq-more">
+    Цените са на страница <a href={`${base}ceni/`}>Цени</a>, зоните и часовете — на
+    <a href={`${base}dostavka/`}>Доставка</a>, а регистрацията на ЕТ — на
+    <a href={`${base}za-targovci/`}>За търговци</a>.
   </p>
 </Prose>
+
+<style>
+  /* the number column was 2.2rem of air for one or two digits, and it ate the
+     measure on a phone; tighten it and let the digit sit on the question's line */
+  section.qa {
+    padding-bottom: 16px;
+    margin-bottom: 4px;
+  }
+  section.qa h2 {
+    grid-template-columns: 1.9rem 1fr;
+    gap: 0 12px;
+    margin-top: 22px;
+    align-items: start;
+    font-size: clamp(1.15rem, 2.1vw, 1.45rem);
+    line-height: 1.25;
+    text-wrap: pretty;
+  }
+  section.qa h2 > span {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    /* sits the digit on the first line's cap height, not its baseline */
+    padding-top: 0.42em;
+    white-space: nowrap;
+  }
+  section.qa p {
+    margin-left: calc(1.9rem + 12px);
+    text-wrap: pretty;
+  }
+  /* separate the call from the last answer: it is a page CTA, not item ten */
+  .faq-cta {
+    margin: 2em 0 0;
+    padding-top: 22px;
+    border-top: 1px solid color-mix(in srgb, var(--fg) 13%, transparent);
+  }
+  .faq-more {
+    margin: 1.5em 0 2.4em;
+    font-size: 0.94rem;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  @media (max-width: 620px) {
+    section.qa h2 {
+      grid-template-columns: 1.55rem 1fr;
+      gap: 0 10px;
+      margin-top: 18px;
+      font-size: 1.1rem;
+    }
+    section.qa p {
+      margin-left: calc(1.55rem + 10px);
+      font-size: 0.97rem;
+      line-height: 1.66;
+    }
+  }
+</style>
