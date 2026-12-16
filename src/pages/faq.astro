@@ -62,7 +62,7 @@ const schema = {
 
   {qa.map((x, i) => (
     <section>
-      <h2>{`${i + 1}. ${x.q}`}</h2>
+      <h2><span>{i + 1}.</span> {x.q}</h2>
       <p>{x.a}</p>
     </section>
   ))}

@@ -51,12 +51,16 @@ const schema = {
           <td><b>{p.net}</b><br /><small>{p.name}</small></td>
           {[1, 2, 3, 4, 5, 6].map((q) => {
             const t = p.prices.find((x) => x.qty === q);
-            return <td data-q={`${q} бр`}>{!t ? '—' : t.eur ? `${t.eur} €` : 'по договаряне'}</td>;
+            return <td data-q={`${q} бр`} class={!t ? 'is-na' : t.eur ? '' : 'is-talk'}>
+              {!t ? '—' : t.eur ? `${t.eur} €` : 'по дог.'}
+            </td>;
           })}
         </tr>
       ))}
     </tbody>
   </table>
+
+  <p class="table-note">„по дог.“ значи цена по договаряне при това количество. „—“ значи, че няма такова ниво за бутилката.</p>
 
   <p class="price-cta">
     <a class="btn" href={site.phoneHref}>Звънни: {site.phoneDisplay}</a>
