@@ -713,7 +713,12 @@ html.is-3d.pin-wholesale .wholesale-copy{position:sticky;top:0;height:calc(var(-
   .price-table tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--fg) 20%,transparent);border-radius:10px}
   .price-table td{display:flex;justify-content:space-between;gap:10px;border:0;padding:3px 0;font-size:.9rem}
   .price-table td:first-child{grid-column:1/-1;display:block;font-size:1rem;padding-bottom:6px;border-bottom:1px dashed color-mix(in srgb,var(--fg) 18%,transparent);margin-bottom:4px}
-  .price-table td[data-q]::before{content:attr(data-q);font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .price-table td[data-q]::before{content:attr(data-q);font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:color-mix(in srgb,var(--fg) 68%,transparent)}
+  /* the price itself is the datum on the card: it carries the weight, not the label */
+  .price-table td[data-q]{font-weight:700;padding:4px 0}
+  /* an empty tier is not a price: it must stop shouting next to one */
+  .price-table td.is-na{font-weight:400;color:color-mix(in srgb,var(--fg) 42%,transparent)}
+  .price-table td.is-talk{font-weight:600;color:var(--lamp);text-decoration:none;font-size:.8rem}
   .price-table td[data-q] b,.price-table td[data-q]{font-variant-numeric:tabular-nums}
 }
 /* the prose bar must never let the number collide with the brand on a narrow phone */

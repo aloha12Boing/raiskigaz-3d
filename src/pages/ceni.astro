@@ -42,10 +42,10 @@ const schema = {
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(schema)} />
 
-  <p class="table-legend">
-    <span class="lg lg-talk">по дог.</span> значи цена по договаряне за това количество.
-    <span class="lg lg-na">—</span> значи, че за бутилката няма такова ниво.
-  </p>
+  <ul class="table-legend">
+    <li><span class="lg lg-talk">по дог.</span> цена по договаряне за количеството</li>
+    <li><span class="lg lg-na">—</span> няма такова ниво</li>
+  </ul>
 
   <table class="price-table">
     <caption>Цена за цялото количество, в евро с ДДС</caption>
@@ -77,24 +77,14 @@ const schema = {
     <a class:list={["btn btn-ghost", !site.telegram && "is-soon"]} href={site.telegram || undefined} target={site.telegram ? "_blank" : undefined} rel="noopener" aria-disabled={!site.telegram}>Пиши в Telegram</a>
   </p>
 
-  <h2>Доставка</h2>
+  <h2>Доставка и плащане</h2>
   <p>
-    Доставката в София е включена в цената. За Банско и извън София се уговаря с
-    количеството. Виж <a href={`${base}dostavka/`}>зоните и часовете</a>.
-  </p>
-
-  <h2>Как се плаща</h2>
-  <p>В брой на вратата или по банка. Даваме документ за всяка доставка.</p>
-
-  <h2>Защо цената пада с количеството</h2>
-  <p>
-    Една доставка носи разходи, които не растат с бройката. Затова от 4 бутилки нагоре от
-    един вид цената се договаря и слиза, вместо да стои.
+    В София доставката е в цената, нищо не се доплаща. За Банско и извън София се уговаря с
+    количеството. Плащаш в брой на вратата или по банка, документ даваме винаги. Часове и пояси: <a href={`${base}dostavka/`}>доставка</a>.
   </p>
 
   <p class="callout">
-    Всички цени са за търговци и са с включено ДДС. Частно лице си?
-    <a href={`${base}za-targovci/`}>Виж как се купува с ЕТ</a>.
+    Цените са за търговци. Частно лице? <a href={`${base}za-targovci/`}>Едно ЕТ и си готов</a>.
   </p>
 </Prose>
 
@@ -102,10 +92,15 @@ const schema = {
   /* the note sits above the table: the reader meets „по дог.“ before the cells do */
   .table-legend {
     font-size: 0.84rem;
-    line-height: 1.5;
-    color: var(--muted);
+    line-height: 1.6;
+    color: color-mix(in srgb, var(--fg) 78%, transparent);
     max-width: 54ch;
     margin: 1.4em 0 0.9em;
+    padding: 10px 0 0;
+    border-top: 1px dashed color-mix(in srgb, var(--fg) 16%, transparent);
+    list-style: none;
+    display: grid;
+    gap: 6px;
   }
   .table-legend .lg {
     font-family: var(--mono);
