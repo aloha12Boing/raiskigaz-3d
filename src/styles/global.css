@@ -685,6 +685,7 @@ html.is-3d.pin-wholesale .wholesale-copy{position:sticky;top:0;height:calc(var(-
 .prose dl.pairs a{display:inline-flex;align-items:center;min-height:28px;text-decoration:underline;text-underline-offset:3px}
 .prose .callout{border-left:3px solid var(--lamp);padding:.2em 0 .2em 1em;margin:1.4em 0;color:var(--fg)}
 .prose-back{display:flex;flex-wrap:wrap;gap:12px;margin-top:2.4em}
+.prose-back .btn{flex:1 1 14rem;max-width:22rem}
 
 .trust-footer{background:var(--night);color:var(--fg);padding:44px var(--pad) 56px;border-top:1px solid color-mix(in srgb,var(--fg) 14%,transparent)}
 .trust-id{display:grid;gap:6px;max-width:64rem;margin:0 auto}
