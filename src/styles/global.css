@@ -702,25 +702,6 @@ html.is-3d.pin-wholesale .wholesale-copy{position:sticky;top:0;height:calc(var(-
 .footer-links a{color:var(--fg);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--fg) 28%,transparent);padding-bottom:2px}
 .footer-links a:hover{color:var(--lamp);border-color:var(--lamp)}
 
-/* the price grid is a desktop table; on a phone it becomes one card per bottle */
-.price-table td,.price-table th{white-space:nowrap}
-.price-table td:first-child,.price-table th:first-child{white-space:normal}
-.price-cta{display:flex;flex-wrap:wrap;gap:12px;margin:1.4em 0 .4em}
-@media (max-width:620px){
-  .price-table{display:block;margin:1em 0 1.4em}
-  .price-table thead{display:none}
-  .price-table tbody{display:grid;gap:10px}
-  .price-table tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--fg) 20%,transparent);border-radius:10px}
-  .price-table td{display:flex;justify-content:space-between;gap:10px;border:0;padding:3px 0;font-size:.9rem}
-  .price-table td:first-child{grid-column:1/-1;display:block;font-size:1rem;padding-bottom:6px;border-bottom:1px dashed color-mix(in srgb,var(--fg) 18%,transparent);margin-bottom:4px}
-  .price-table td[data-q]::before{content:attr(data-q);font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:color-mix(in srgb,var(--fg) 68%,transparent)}
-  /* the price itself is the datum on the card: it carries the weight, not the label */
-  .price-table td[data-q]{font-weight:700;padding:4px 0}
-  /* an empty tier is not a price: it must stop shouting next to one */
-  .price-table td.is-na{font-weight:400;color:color-mix(in srgb,var(--fg) 42%,transparent)}
-  .price-table td.is-talk{font-weight:600;color:var(--lamp);text-decoration:none;font-size:.8rem}
-  .price-table td[data-q] b,.price-table td[data-q]{font-variant-numeric:tabular-nums}
-}
 /* the prose bar must never let the number collide with the brand on a narrow phone */
 .prose-brand{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prose-call{flex:none}
@@ -751,14 +732,9 @@ html.is-3d.pin-wholesale .wholesale-copy{position:sticky;top:0;height:calc(var(-
 .chapter-cta .btn{flex:1 1 12rem;justify-content:center}
 
 /* prose CTAs: `.prose a` colours links lamp, which vanishes on a lamp button */
-.prose .btn{color:#121212}
+.prose .btn{color:#121212;text-decoration:none}
 .prose .btn-ghost{color:var(--fg);background:transparent}
 .prose .btn-ghost:hover{color:#121212}
-.prose table.price-table{max-width:54rem;table-layout:fixed}
-.prose table.price-table th:first-child,.prose table.price-table td:first-child{width:31%}
-.prose table.price-table td:not(:first-child),.prose table.price-table th:not(:first-child){text-align:right}
-.prose table.price-table td.is-na{color:color-mix(in srgb,var(--fg) 34%,transparent)}
-.prose table.price-table td.is-talk{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .table-note{font-size:.8rem;color:var(--muted);margin-top:-.4em}
 
 /* FAQ items need separation and a hanging number so a wrapped question stays aligned */
