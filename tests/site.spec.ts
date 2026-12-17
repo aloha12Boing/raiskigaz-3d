@@ -214,6 +214,8 @@ test.describe('media and accessibility settings', () => {
   test('axe WCAG AA desktop', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(HOME, { waitUntil: 'networkidle' });
+    // entrance animations fade text in; axe sampling mid-fade reports false contrast failures
+    await settle(page);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze();
@@ -223,6 +225,8 @@ test.describe('media and accessibility settings', () => {
   test('axe WCAG AA mobile', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(HOME, { waitUntil: 'networkidle' });
+    // entrance animations fade text in; axe sampling mid-fade reports false contrast failures
+    await settle(page);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze();
