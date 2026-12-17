@@ -348,10 +348,11 @@ const schema = {
     color: color-mix(in srgb, var(--fg) 84%, transparent);
   }
   /* same quiet action as the cards: the bottle without a price must not shout loudest */
-  :global(.prose) .pc-call-btn {
+  :global(.prose) .pc-call .pc-call-btn {
     margin: 0;
     padding: 0;
     border: 0;
+    border-top: 0;
     gap: 14px;
     white-space: nowrap;
   }
